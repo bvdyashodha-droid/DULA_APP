@@ -243,6 +243,7 @@
     .hidden { display: none !important; }
     .backup-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
     .backup-tools input[type=file]{display:none}
+    .backup-tools[hidden]{display:none}
     .developer-credit{position:static;display:flex;justify-content:center;align-items:center;gap:6px;margin:14px auto 4px;padding:8px 10px;max-width:1100px;font-size:11px;color:var(--muted);opacity:.9;background:var(--card);border:1px solid var(--border);border-radius:10px}
     .developer-credit a{color:#7dd3fc;text-decoration:none}
     .tiny-robot{display:inline-block;font-size:17px;animation:robot-walk 7s ease-in-out infinite alternate}
@@ -419,8 +420,9 @@
         </div>
       </div>
       <div class="backup-tools" aria-label="Backup and restore">
-        <button class="btn btn-sm" onclick="downloadBackup()">⬇ Backup Download</button>
-        <button class="btn btn-sm btn-secondary" onclick="document.getElementById('backupFile').click()">⬆ Upload / Restore Backup</button>
+        <button class="btn btn-sm" onclick="shareBackupToDrive()">☁ Google Drive වෙත Backup</button>
+        <button class="btn btn-sm btn-secondary" onclick="downloadBackup()">⬇ Backup Download</button>
+        <button class="btn btn-sm btn-secondary" onclick="document.getElementById('backupFile').click()">⬆ Backup ගොනුවක් Upload කරන්න (Drive / ගොනු)</button>
         <input type="file" id="backupFile" accept=".json,application/json" onchange="restoreBackup(event)">
       </div>
       <div class="backup-tools" id="driveBox" hidden aria-label="Google Drive backup">
@@ -433,6 +435,21 @@
     </div>
   </div>
   <div class="developer-credit"><span class="tiny-robot" aria-hidden="true">🤖</span><span>Developer contact: <a href="mailto:bvdyashodha@gmail.com">bvdyashodha@gmail.com</a></span></div>
+
+  <!-- Google Drive welcome -->
+  <div class="modal-overlay" id="driveWelcome">
+    <div class="modal">
+      <h3>☁ දත්ත ස්වයංක්‍රීයව සුරකින්න</h3>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">ඔබේ Gmail ලිපිනය ඇතුළත් කර අවසර දුන් විට, ඔබේ දත්ත ඔබේම Google Drive එකේ ස්වයංක්‍රීයව backup වේ. එය වෙන කිසිවෙකුට නොපෙනේ.</p>
+      <label for="driveEmail" style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:4px;">Gmail ලිපිනය</label>
+      <input type="email" id="driveEmail" inputmode="email" autocomplete="email" placeholder="example@gmail.com" style="width:100%; box-sizing:border-box; padding:8px 10px; border-radius:6px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:0.9rem;">
+      <div id="driveWelcomeMsg" style="font-size:0.8rem; color:#fca5a5; margin-top:6px; min-height:1em;"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="dulaDrive.skipWelcome()">පසුව</button>
+        <button class="btn" onclick="dulaDrive.acceptWelcome()">අවසර දෙන්න</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Day Type Modal -->
   <div class="modal-overlay" id="dayModal">
@@ -1189,6 +1206,30 @@
       URL.revokeObjectURL(url);
     }
 
+    // Opens the phone's share sheet so the backup file can be saved straight into Google Drive.
+    // If sharing files is not supported (most computers), the file is downloaded instead.
+    async function shareBackupToDrive() {
+      const backup = {
+        app: 'DULA Duty & Leave Record', formatVersion: 1, createdAt: new Date().toISOString(),
+        dutyLeaveData: JSON.parse(localStorage.getItem('dutyLeaveData') || '{}'),
+        dutyLeaveProfile: JSON.parse(localStorage.getItem('dutyLeaveProfile') || '{}'),
+        dutyLeaveLanguage: localStorage.getItem('dutyLeaveLanguage') || 'si'
+      };
+      const name = `DULA_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      const file = new File([JSON.stringify(backup, null, 2)], name, { type: 'application/json' });
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'DULA Backup' });
+          alert('Share කවුළුවෙන් "Drive" තෝරා Save කරන්න. එය Drive එකට දැමූ පසු Backup සම්පූර්ණයි.');
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return; // cancelled by the user
+      }
+      downloadBackup();
+      alert('ගොනුව බාගත විය. drive.google.com වෙත ගොස් "New → File upload" මගින් එය Drive එකට දමන්න.');
+    }
+
     function restoreBackup(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -1323,7 +1364,8 @@
             } else reject(new Error((r && r.error) || 'auth'));
           };
           client.error_callback = e => reject(new Error((e && e.type) || 'auth'));
-          client.requestAccessToken({ prompt: interactive ? (connected() ? '' : 'consent') : '' });
+          const hint = ls.get('dulaDriveEmail') || '';
+          client.requestAccessToken({ prompt: interactive ? (connected() ? '' : 'consent') : '', hint: hint });
         });
       }
       async function api(url, opts, interactive) {
@@ -1395,7 +1437,21 @@
           location.reload();
         } catch (e) { if (!auto) status('Drive එකෙන් දත්ත ලබාගත නොහැකි විය.'); }
       }
+      const okEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      function showWelcome() {
+        $('driveEmail').value = ls.get('dulaDriveEmail') || '';
+        $('driveWelcome').classList.add('show');
+      }
+      async function acceptWelcome() {
+        const v = $('driveEmail').value.trim().toLowerCase();
+        if (!okEmail(v)) { $('driveWelcomeMsg').textContent = 'නිවැරදි Gmail ලිපිනයක් ඇතුළත් කරන්න.'; return; }
+        ls.set('dulaDriveEmail', v);
+        $('driveWelcome').classList.remove('show');
+        await connect();
+      }
+      function skipWelcome() { ls.set('dulaDriveSkipped', '1'); $('driveWelcome').classList.remove('show'); }
       async function connect() {
+        if (!ls.get('dulaDriveEmail')) { showWelcome(); return; }
         try {
           status('Google වෙත සම්බන්ධ වෙමින්...');
           await getToken(true);
@@ -1408,7 +1464,7 @@
       }
       function disconnect() {
         if (token && window.google && google.accounts) { try { google.accounts.oauth2.revoke(token, () => {}); } catch (e) {} }
-        token = null; ls.del('dulaDriveOn'); ls.del('dulaDriveLast');
+        token = null; ls.del('dulaDriveOn'); ls.del('dulaDriveLast'); ls.del('dulaDriveSkipped');
         $('driveConnect').hidden = false;
         ['driveNow', 'driveRestore', 'driveOff'].forEach(id => $(id).hidden = true);
         status('Drive සම්බන්ධතාවය ඉවත් කළා. Drive එකේ ඇති backup ගොනුව එලෙසම පවතී.');
@@ -1422,9 +1478,13 @@
           orig.call(this, k, v);
           if (this === localStorage && KEYS.indexOf(k) >= 0 && !quiet) schedule();
         };
+        if (!connected() && !ls.get('dulaDriveSkipped')) setTimeout(showWelcome, 600);
+        // A browser only allows a Google sign-in window after a tap, so renew the access
+        // (it expires after an hour) on the first tap after the app is opened.
+        if (connected()) document.addEventListener('pointerdown', () => { getToken(false).catch(() => {}); }, { once: true });
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && timer) { clearTimeout(timer); backupNow(false); timer = null; } });
       }
-      return { init, connect, backupNow, restore, disconnect };
+      return { init, connect, backupNow, restore, disconnect, acceptWelcome, skipWelcome };
     })();
     dulaDrive.init();
   </script>

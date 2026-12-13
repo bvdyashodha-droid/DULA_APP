@@ -1,4 +1,4 @@
-const CACHE = 'duty-leave-v2';
+const CACHE = 'duty-leave-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const PDF_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
 
