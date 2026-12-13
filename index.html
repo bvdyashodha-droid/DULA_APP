@@ -187,8 +187,6 @@
       padding: 20px;
       width: 100%;
       max-width: 360px;
-      max-height: 100%;
-      overflow-y: auto;
     }
     .modal h3 { margin-bottom: 12px; color: var(--accent); }
     .modal .type-btns {
@@ -255,7 +253,16 @@
       .day .type-label { font-size: 0.5rem; }
       h1 { font-size: 1.05rem; }
     }
+    /* Day notes */
+    .day { position: relative; }
+    .note-mark { position: absolute; top: 2px; right: 3px; font-size: 0.65rem; line-height: 1; pointer-events: none; }
+    #dayModal .modal { max-height: 90vh; max-height: 90dvh; overflow-y: auto; }
+    #dayNote { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font: inherit; font-size: 0.9rem; resize: vertical; }
   </style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
   <div class="container">
@@ -372,8 +379,6 @@
                 <th>දිනය</th>
                 <th>සතියේ දිනය</th>
                 <th>වර්ගය</th>
-                <th>In</th>
-                <th>Out</th>
                 <th>අමතර තොරතුරු</th>
               </tr>
             </thead>
@@ -418,6 +423,13 @@
         <button class="btn btn-sm btn-secondary" onclick="document.getElementById('backupFile').click()">⬆ Upload / Restore Backup</button>
         <input type="file" id="backupFile" accept=".json,application/json" onchange="restoreBackup(event)">
       </div>
+      <div class="backup-tools" id="driveBox" hidden aria-label="Google Drive backup">
+        <button class="btn btn-sm" id="driveConnect" onclick="dulaDrive.connect()">☁ Google Drive සම්බන්ධ කරන්න</button>
+        <button class="btn btn-sm btn-secondary" id="driveNow" onclick="dulaDrive.backupNow(true)" hidden>දැන් Backup කරන්න</button>
+        <button class="btn btn-sm btn-secondary" id="driveRestore" onclick="dulaDrive.restore(false)" hidden>Drive එකෙන් ලබාගන්න</button>
+        <button class="btn btn-sm btn-secondary" id="driveOff" onclick="dulaDrive.disconnect()" hidden>විසන්ධි කරන්න</button>
+        <div id="driveStatus" style="flex-basis:100%;font-size:0.8rem;color:var(--muted)"></div>
+      </div>
     </div>
   </div>
   <div class="developer-credit"><span class="tiny-robot" aria-hidden="true">🤖</span><span>Developer contact: <a href="mailto:bvdyashodha@gmail.com">bvdyashodha@gmail.com</a></span></div>
@@ -437,16 +449,6 @@
         <button class="type-btn clear" data-type="" onclick="selectType(this)">පෙරනිමි (සති අන්තය)</button>
       </div>
       <div id="extraFields" style="display:none; margin-top:12px;">
-        <div id="timeFields" style="display:none; gap:8px; margin-bottom:10px;">
-          <div style="flex:1; min-width:0;">
-            <label for="inTime" style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:4px;">In වේලාව</label>
-            <input type="time" id="inTime" style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:0.9rem; color-scheme:dark;">
-          </div>
-          <div style="flex:1; min-width:0;">
-            <label for="outTime" style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:4px;">Out වේලාව</label>
-            <input type="time" id="outTime" style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:0.9rem; color-scheme:dark;">
-          </div>
-        </div>
         <div id="locationField" style="display:none; margin-bottom:10px;">
           <label style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:4px;">අදාල සේවා ස්ථානය</label>
           <input type="text" id="serviceLocation" placeholder="සේවා ස්ථානය ඇතුළත් කරන්න" style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:0.9rem;">
@@ -457,8 +459,8 @@
         </div>
       </div>
       <div style="margin-top:12px;">
-        <label for="dayNote" style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:4px;">සටහන්</label>
-        <textarea id="dayNote" rows="3" placeholder="සටහනක් ඇතුළත් කරන්න" style="width:100%; box-sizing:border-box; padding:8px 10px; border-radius:6px; border:1px solid var(--border); background:#0f172a; color:var(--text); font:inherit; font-size:0.9rem; resize:vertical;"></textarea>
+        <label for="dayNote" style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:4px;">සටහන් (Notes)</label>
+        <textarea id="dayNote" rows="3" maxlength="500" placeholder="මෙම දිනයට අදාල සටහනක් ලියන්න"></textarea>
       </div>
       <div class="modal-actions">
         <button class="btn btn-secondary" onclick="closeModal()">අවලංගු</button>
@@ -485,7 +487,7 @@
         'බැහැර රාජකාරී':'External duty','රාජකාරි නිවාඩු':'Duty leave','පෝය නිවාඩු':'Poya holiday','රජයේ අනුමත නිවාඩු':'Approved public holiday',
         'පෙරනිමි (සති අන්තය)':'Default (weekend)','අදාල සේවා ස්ථානය':'Service location','සේවා ස්ථානය ඇතුළත් කරන්න':'Enter service location',
         'රාජකාරි ඉටු කළ දිනය':'Date duty was performed','අවලංගු':'Cancel','මාසය':'Month','මුළු දින':'Total days','මුළු':'Total',
-        'තොරතුරු සුරකින ලදී':'Details saved','මුද්‍රණ දිනය':'Print date','In වේලාව':'In time','Out වේලාව':'Out time','සටහන්':'Notes','සටහනක් ඇතුළත් කරන්න':'Enter a note'
+        'තොරතුරු සුරකින ලදී':'Details saved','සටහන් (Notes)':'Notes','මෙම දිනයට අදාල සටහනක් ලියන්න':'Write a note for this day','මුද්‍රණ දිනය':'Print date'
       },
       ta: {
         '📋 රාජකාරි හා නිවාඩු දින වාර්තාව':'📋 பணி மற்றும் விடுப்பு பதிவு',
@@ -501,7 +503,7 @@
         'බැහැර රාජකාරී':'வெளிப்பணி','රාජකාරි නිවාඩු':'கடமை விடுப்பு','පෝය නිවාඩු':'போயா விடுமுறை','රජයේ අනුමත නිවාඩු':'அரசு அங்கீகரித்த விடுமுறை',
         'පෙරනිමි (සති අන්තය)':'இயல்புநிலை (வார இறுதி)','අදාල සේවා ස්ථානය':'சேவை இடம்','සේවා ස්ථානය ඇතුළත් කරන්න':'சேவை இடத்தை உள்ளிடவும்',
         'රාජකාරි ඉටු කළ දිනය':'கடமை செய்த தேதி','අවලංගු':'ரத்து','මාසය':'மாதம்','මුළු දින':'மொத்த நாட்கள்','මුළු':'மொத்தம்',
-        'තොරතුරු සුරකින ලදී':'விவரங்கள் சேமிக்கப்பட்டன','මුද්‍රණ දිනය':'அச்சிட்ட தேதி','In වේලාව':'உள்வரும் நேரம்','Out වේලාව':'வெளியேறும் நேரம்','සටහන්':'குறிப்புகள்','සටහනක් ඇතුළත් කරන්න':'குறிப்பை உள்ளிடவும்'
+        'තොරතුරු සුරකින ලදී':'விவரங்கள் சேமிக்கப்பட்டன','සටහන් (Notes)':'குறிப்புகள்','මෙම දිනයට අදාල සටහනක් ලියන්න':'இந்த நாளுக்கான குறிப்பை எழுதுங்கள்','මුද්‍රණ දිනය':'அச்சிட்ட தேதி'
       }
     };
     function tr(value){ return (LANG[currentLanguage] && LANG[currentLanguage][value]) || value; }
@@ -750,6 +752,17 @@
       return entry ? entry.type : null;
     }
 
+    // "අමතර තොරතුරු" column: location / duty date and the note, HTML-safe.
+    function extraInfoHtml(entry) {
+      const parts = [];
+      if (entry) {
+        if (entry.location) parts.push(entry.location);
+        else if (entry.dutyDate) parts.push('ඉටු කළ දිනය: ' + entry.dutyDate);
+        if (entry.note) parts.push('📝 ' + entry.note);
+      }
+      return parts.length ? parts.map(reportEscape).join('<br>').replace(/\n/g, '<br>') : '—';
+    }
+
     function renderCalendar() {
       const title = `${monthName(currentMonth)} ${currentYear}`;
       document.getElementById('monthTitle').textContent = title;
@@ -790,32 +803,30 @@
         }
 
         cell.innerHTML = `<span>${d}</span>` + (type ? `<span class="type-label">${typeLabel(type)}</span>` : '');
-        if ((getDayEntry(currentYear, currentMonth, d) || {}).note) cell.querySelector('span').append(' 📝');
+        const entry = getDayEntry(currentYear, currentMonth, d);
+        if (entry && entry.note) {
+          const mark = document.createElement('span');
+          mark.className = 'note-mark';
+          mark.textContent = '📝';
+          cell.title = entry.note;
+          cell.appendChild(mark);
+        }
         cell.onclick = () => openDayModal(currentYear, currentMonth, d);
         cal.appendChild(cell);
       }
     }
 
-    // In/Out times apply to working days and external duty only.
-    function hasTimes(type) { return type === 'working' || type === 'out-duty'; }
-    function timeText(entry, field) {
-      const value = entry && hasTimes(entry.type) ? entry[field] : '';
-      return /^\d{2}:\d{2}$/.test(value || '') ? value : '—';
-    }
-
     function openDayModal(y, m, d) {
       selectedDate = { y, m, d };
       const entry = getDayEntry(y, m, d);
-      selectedType = entry ? entry.type : null;
+      selectedType = (entry && entry.type) || null;
       document.getElementById('modalDate').textContent = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')} (${dayName(new Date(y,m,d).getDay())})`;
       document.querySelectorAll('.type-btn').forEach(btn => {
         btn.classList.toggle('selected', btn.dataset.type === (selectedType || ''));
       });
       document.getElementById('serviceLocation').value = (entry && entry.location) ? entry.location : '';
       document.getElementById('dutyFulfilledDate').value = (entry && entry.dutyDate) ? entry.dutyDate : '';
-      document.getElementById('inTime').value = (entry && entry.inTime) ? entry.inTime : '';
-      document.getElementById('outTime').value = (entry && entry.outTime) ? entry.outTime : '';
-      document.getElementById('dayNote').value = (entry && entry.note) ? entry.note : '';
+      document.getElementById('dayNote').value = (entry && entry.note) || '';
       updateExtraFields();
       document.getElementById('dayModal').classList.add('show');
     }
@@ -833,9 +844,7 @@
       const dutyField = document.getElementById('dutyDateField');
       const needsLocation = selectedType === 'out-duty' || selectedType === 'duty-leave';
       const needsDutyDate = selectedType === 'leave';
-      const needsTimes = hasTimes(selectedType);
-      document.getElementById('timeFields').style.display = needsTimes ? 'flex' : 'none';
-      if (needsLocation || needsDutyDate || needsTimes) {
+      if (needsLocation || needsDutyDate) {
         extra.style.display = 'block';
         locField.style.display = needsLocation ? 'block' : 'none';
         dutyField.style.display = needsDutyDate ? 'block' : 'none';
@@ -847,30 +856,22 @@
     function saveDayType() {
       if (!selectedDate) return;
       const key = dateKey(selectedDate.y, selectedDate.m, selectedDate.d);
-      const note = document.getElementById('dayNote').value.trim();
+      const entry = {};
       if (selectedType) {
-        const entry = { type: selectedType };
+        entry.type = selectedType;
         if (selectedType === 'out-duty' || selectedType === 'duty-leave') {
           const loc = document.getElementById('serviceLocation').value.trim();
           if (loc) entry.location = loc;
-        }
-        if (hasTimes(selectedType)) {
-          const inTime = document.getElementById('inTime').value;
-          const outTime = document.getElementById('outTime').value;
-          if (inTime) entry.inTime = inTime;
-          if (outTime) entry.outTime = outTime;
         }
         if (selectedType === 'leave') {
           const dd = document.getElementById('dutyFulfilledDate').value;
           if (dd) entry.dutyDate = dd;
         }
-        if (note) entry.note = note;
-        dayData[key] = entry;
-      } else if (note) {
-        dayData[key] = { note };
-      } else {
-        delete dayData[key];
       }
+      const note = document.getElementById('dayNote').value.trim();
+      if (note) entry.note = note;
+      if (entry.type || entry.note) dayData[key] = entry;
+      else delete dayData[key];
       saveData();
       closeModal();
       renderAll();
@@ -913,13 +914,9 @@
         const entry = getDayEntry(currentYear, currentMonth, d);
         const type = entry ? entry.type : null;
         let label = type ? typeLabel(type) : (dow === 0 ? dayName(0) : dow === 6 ? dayName(6) : '—');
-        let extra = '—';
-        if (entry) {
-          if (entry.location) extra = entry.location;
-          else if (entry.dutyDate) extra = 'ඉටු කළ දිනය: ' + entry.dutyDate;
-        }
+        const extra = extraInfoHtml(entry);
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${d}</td><td>${dayName(dow)}</td><td>${label}</td><td>${timeText(entry,'inTime')}</td><td>${timeText(entry,'outTime')}</td><td style="font-size:0.8rem;">${extra}</td>`;
+        tr.innerHTML = `<td>${d}</td><td>${dayName(dow)}</td><td>${label}</td><td style="font-size:0.8rem;">${extra}</td>`;
         tbody.appendChild(tr);
       }
     }
@@ -1007,13 +1004,13 @@
         const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
         body += `<h3>${reportEscape(monthName(currentMonth))} ${currentYear}</h3><div class="summary">`;
         [['වැඩකරන දින',counts.working],['නිවාඩු (හිලවු)',counts.leave],['බැහැර රාජකාරී',counts['out-duty']],['රාජකාරි නිවාඩු',counts['duty-leave']],['පෝය නිවාඩු',counts.poya],['රජයේ අනුමත',counts['gov-holiday']],['මුළු දින',counts.total]].forEach(x=>body+=`<div><b>${x[1]}</b><br>${x[0]}</div>`);
-        body += `</div><table><thead><tr><th>දිනය</th><th>සතියේ දිනය</th><th>වර්ගය</th><th>In</th><th>Out</th><th>අමතර තොරතුරු</th></tr></thead><tbody>`;
+        body += `</div><table><thead><tr><th>දිනය</th><th>සතියේ දිනය</th><th>වර්ගය</th><th>අමතර තොරතුරු</th></tr></thead><tbody>`;
         for (let d=1; d<=daysInMonth; d++) {
           const dow = new Date(currentYear,currentMonth,d).getDay();
           const entry = getDayEntry(currentYear,currentMonth,d);
-          const label = (entry && entry.type) ? typeLabel(entry.type) : (dow===0 ? dayName(0) : dow===6 ? dayName(6) : '—');
-          const extra = entry ? (entry.location || (entry.dutyDate ? 'ඉටු කළ දිනය: '+entry.dutyDate : '—')) : '—';
-          body += `<tr><td>${d}</td><td>${reportEscape(dayName(dow))}</td><td>${reportEscape(label)}</td><td>${timeText(entry,'inTime')}</td><td>${timeText(entry,'outTime')}</td><td>${reportEscape(extra)}</td></tr>`;
+          const label = entry && entry.type ? typeLabel(entry.type) : (dow===0 ? dayName(0) : dow===6 ? dayName(6) : '—');
+          const extra = extraInfoHtml(entry);
+          body += `<tr><td>${d}</td><td>${reportEscape(dayName(dow))}</td><td>${reportEscape(label)}</td><td>${extra}</td></tr>`;
         }
         body += `</tbody></table>`;
       } else {
@@ -1068,40 +1065,10 @@
     function whatsappMonthlyReport() { shareReportPDF('monthly','whatsapp'); }
     function whatsappYearlyReport() { shareReportPDF('yearly','whatsapp'); }
 
-    // Some phone apps and file viewers block new windows, so fall back to showing the report on this page.
-    function showPrintReport(html) {
-      let win = null;
-      try { win = window.open('', '_blank'); } catch (e) {}
-      if (win && win.document) {
-        win.document.write(html);
-        win.document.close();
-        win.print();
-        return;
-      }
-      const box = document.createElement('div');
-      box.id = 'printPreview';
-      box.style.cssText = 'position:fixed;inset:0;z-index:200;background:#fff;display:flex;flex-direction:column;';
-      const bar = document.createElement('div');
-      bar.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;padding:8px;background:#0f172a;';
-      const frame = document.createElement('iframe');
-      frame.style.cssText = 'flex:1;width:100%;border:0;background:#fff;';
-      const button = (label, cls, action) => {
-        const b = document.createElement('button');
-        b.className = cls;
-        b.textContent = tr(label);
-        b.onclick = action;
-        bar.appendChild(b);
-      };
-      button('වසන්න', 'btn btn-secondary', () => box.remove());
-      button('මුද්‍රණය / PDF', 'btn', () => { frame.contentWindow.focus(); frame.contentWindow.print(); });
-      box.append(bar, frame);
-      document.body.appendChild(box);
-      frame.srcdoc = html;
-    }
-
     function printMonthlyReport() {
       const profile = JSON.parse(localStorage.getItem('dutyLeaveProfile') || '{}');
       const counts = countMonth(currentYear, currentMonth);
+      const printWin = window.open('', '_blank');
       let html = `
         <html><head><title>මාසික රාජකාරි හා නිවාඩු වාර්තාව - ${monthName(currentMonth)} ${currentYear}</title>
         <style>
@@ -1139,7 +1106,7 @@
         </div>
         <table>
           <thead><tr>
-            <th>දිනය</th><th>සතියේ දිනය</th><th>වර්ගය</th><th>In</th><th>Out</th><th>අමතර තොරතුරු</th>
+            <th>දිනය</th><th>සතියේ දිනය</th><th>වර්ගය</th><th>අමතර තොරතුරු</th>
           </tr></thead><tbody>
       `;
       const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
@@ -1148,21 +1115,20 @@
         const entry = getDayEntry(currentYear, currentMonth, d);
         const type = entry ? entry.type : null;
         let label = type ? typeLabel(type) : (dow === 0 ? dayName(0) : dow === 6 ? dayName(6) : '—');
-        let extra = '—';
-        if (entry) {
-          if (entry.location) extra = entry.location;
-          else if (entry.dutyDate) extra = 'ඉටු කළ දිනය: ' + entry.dutyDate;
-        }
-        html += `<tr><td>${d}</td><td>${dayName(dow)}</td><td>${label}</td><td>${timeText(entry,'inTime')}</td><td>${timeText(entry,'outTime')}</td><td>${extra}</td></tr>`;
+        const extra = extraInfoHtml(entry);
+        html += `<tr><td>${d}</td><td>${dayName(dow)}</td><td>${label}</td><td>${extra}</td></tr>`;
       }
       html += `</tbody></table>
         <p style="margin-top:20px; font-size:12px;">මුද්‍රණ දිනය: ${new Date().toLocaleDateString('si-LK')}</p>
         </body></html>`;
-      showPrintReport(html);
+      printWin.document.write(html);
+      printWin.document.close();
+      printWin.print();
     }
 
     function printReport() {
       const profile = JSON.parse(localStorage.getItem('dutyLeaveProfile') || '{}');
+      const printWin = window.open('', '_blank');
       let html = `
         <html><head><title>රාජකාරි හා නිවාඩු වාර්තාව - ${currentYear}</title>
         <style>
@@ -1197,7 +1163,9 @@
       }
       html += `<tr style="font-weight:bold"><td>මුළු</td><td>${totals.working}</td><td>${totals.leave}</td><td>${totals['out-duty']}</td><td>${totals['duty-leave']}</td><td>${totals.poya}</td><td>${totals['gov-holiday']}</td><td>${totals.total}</td></tr>`;
       html += `</tbody></table><p style="margin-top:20px; font-size:12px;">මුද්‍රණ දිනය: ${new Date().toLocaleDateString('si-LK')}</p></body></html>`;
-      showPrintReport(html);
+      printWin.document.write(html);
+      printWin.document.close();
+      printWin.print();
     }
 
     // Export all locally stored application information into one JSON backup file.
@@ -1284,6 +1252,181 @@
     closeProfile(); // start closed
     renderAll();
     translateDOM();
+  </script>
+  <script>
+    // Auto-update: look for a new version on open, on return to the app and every 30 minutes,
+    // then reload once when the new version takes over. Saved data is not affected.
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      const hadController = !!navigator.serviceWorker.controller;
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController || reloaded) return;
+        const modalOpen = document.querySelector('.modal-overlay.show');
+        reloaded = true;
+        if (modalOpen) { const t = setInterval(() => { if (!document.querySelector('.modal-overlay.show')) { clearInterval(t); location.reload(); } }, 2000); }
+        else location.reload();
+      });
+      navigator.serviceWorker.register('sw.js').then(reg => {
+        const check = () => reg.update().catch(() => {});
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+        setInterval(check, 30 * 60 * 1000);
+      }).catch(() => {});
+    }
+  </script>
+  <script>
+    // Google Drive backup: each user signs in with their own Google account.
+    // The file is kept in the hidden app-data area of THEIR Drive, so no one else can see it.
+    // Set your OAuth Client ID here (see setup steps). Leave empty to hide the Drive buttons.
+    const GOOGLE_CLIENT_ID = '';
+    const dulaDrive = (function () {
+      const KEYS = ['dutyLeaveData', 'dutyLeaveProfile'];
+      const FILE = 'dula-backup.json';
+      const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+      let token = null, tokenExp = 0, client = null, timer = null, busy = false, quiet = false;
+      const $ = id => document.getElementById(id);
+      const ls = {
+        get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+        set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+        del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+      };
+      const connected = () => ls.get('dulaDriveOn') === '1';
+      function status(msg) { $('driveStatus').textContent = msg; }
+      function ui() {
+        const on = connected();
+        $('driveConnect').hidden = on;
+        ['driveNow', 'driveRestore', 'driveOff'].forEach(id => $(id).hidden = !on);
+        const last = ls.get('dulaDriveLast');
+        if (on && last) status('අවසන් Drive backup: ' + new Date(+last).toLocaleString('si-LK'));
+      }
+      function loadGis() {
+        if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+        if (window.dulaGis) return window.dulaGis;
+        return window.dulaGis = new Promise((res, rej) => {
+          const sc = document.createElement('script');
+          sc.src = 'https://accounts.google.com/gsi/client';
+          sc.onload = res; sc.onerror = () => { window.dulaGis = null; rej(new Error('offline')); };
+          document.head.appendChild(sc);
+        });
+      }
+      // interactive=true may open the Google sign-in window (needs a tap); false tries silently.
+      async function getToken(interactive) {
+        if (token && Date.now() < tokenExp - 60000) return token;
+        await loadGis();
+        return new Promise((resolve, reject) => {
+          client = client || google.accounts.oauth2.initTokenClient({
+            client_id: GOOGLE_CLIENT_ID, scope: SCOPE, callback: () => {}
+          });
+          client.callback = r => {
+            if (r && r.access_token) {
+              token = r.access_token; tokenExp = Date.now() + (r.expires_in || 3600) * 1000;
+              resolve(token);
+            } else reject(new Error((r && r.error) || 'auth'));
+          };
+          client.error_callback = e => reject(new Error((e && e.type) || 'auth'));
+          client.requestAccessToken({ prompt: interactive ? (connected() ? '' : 'consent') : '' });
+        });
+      }
+      async function api(url, opts, interactive) {
+        const t = await getToken(interactive);
+        const r = await fetch(url, Object.assign({}, opts, {
+          headers: Object.assign({ Authorization: 'Bearer ' + t }, (opts && opts.headers) || {})
+        }));
+        if (r.status === 401) { token = null; throw new Error('auth'); }
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r;
+      }
+      async function findFile(interactive) {
+        const q = encodeURIComponent("name='" + FILE + "'");
+        const r = await api('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=' + q +
+          '&fields=files(id,modifiedTime)&orderBy=modifiedTime desc', {}, interactive);
+        const j = await r.json();
+        return (j.files && j.files[0]) || null;
+      }
+      function payload() {
+        const o = { app: 'DULA Duty & Leave Record', formatVersion: 1, createdAt: new Date().toISOString() };
+        o.dutyLeaveData = JSON.parse(ls.get('dutyLeaveData') || '{}');
+        o.dutyLeaveProfile = JSON.parse(ls.get('dutyLeaveProfile') || '{}');
+        o.dutyLeaveLanguage = ls.get('dutyLeaveLanguage') || 'si';
+        return JSON.stringify(o);
+      }
+      async function backupNow(interactive) {
+        if (busy) return; busy = true;
+        try {
+          status('Drive වෙත backup කරමින්...');
+          const f = await findFile(interactive);
+          const body = payload();
+          if (f) {
+            await api('https://www.googleapis.com/upload/drive/v3/files/' + f.id + '?uploadType=media',
+              { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body }, interactive);
+          } else {
+            const b = '----dula' + Date.now();
+            const meta = JSON.stringify({ name: FILE, parents: ['appDataFolder'] });
+            const multi = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + meta +
+              '\r\n--' + b + '\r\nContent-Type: application/json\r\n\r\n' + body + '\r\n--' + b + '--';
+            await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
+              { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body: multi }, interactive);
+          }
+          ls.set('dulaDriveLast', String(Date.now()));
+          ui();
+        } catch (e) {
+          status(interactive ? 'Backup කළ නොහැකි විය. නැවත උත්සාහ කරන්න.' :
+            'Drive backup බලාපොරොත්තුවෙන්. "දැන් Backup කරන්න" ඔබන්න.');
+        } finally { busy = false; }
+      }
+      function schedule() {
+        if (!connected()) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => backupNow(false), 5000);
+      }
+      async function restore(auto) {
+        try {
+          const f = await findFile(!auto);
+          if (!f) { if (!auto) status('Drive එකේ backup එකක් නැත.'); return; }
+          const b = await (await api('https://www.googleapis.com/drive/v3/files/' + f.id + '?alt=media', {}, !auto)).json();
+          if (!b || typeof b.dutyLeaveData !== 'object' || typeof b.dutyLeaveProfile !== 'object') throw new Error('bad');
+          const msg = auto
+            ? 'ඔබගේ Google Drive එකේ backup එකක් ඇත (' + new Date(f.modifiedTime).toLocaleString('si-LK') + '). එය මෙම උපාංගයට ලබාගන්නද?'
+            : 'වත්මන් දත්ත Drive backup එකෙන් ප්‍රතිස්ථාපනය කරන්නද?';
+          if (!confirm(msg)) return;
+          quiet = true;
+          ls.set('dutyLeaveData', JSON.stringify(b.dutyLeaveData));
+          ls.set('dutyLeaveProfile', JSON.stringify(b.dutyLeaveProfile));
+          if (['si', 'en', 'ta'].includes(b.dutyLeaveLanguage)) ls.set('dutyLeaveLanguage', b.dutyLeaveLanguage);
+          location.reload();
+        } catch (e) { if (!auto) status('Drive එකෙන් දත්ත ලබාගත නොහැකි විය.'); }
+      }
+      async function connect() {
+        try {
+          status('Google වෙත සම්බන්ධ වෙමින්...');
+          await getToken(true);
+          ls.set('dulaDriveOn', '1'); ui();
+          const f = await findFile(true);
+          const empty = !Object.keys(JSON.parse(ls.get('dutyLeaveData') || '{}')).length;
+          if (f && empty) await restore(true);
+          else await backupNow(true);
+        } catch (e) { status('සම්බන්ධ විය නොහැකි විය. නැවත උත්සාහ කරන්න.'); }
+      }
+      function disconnect() {
+        if (token && window.google && google.accounts) { try { google.accounts.oauth2.revoke(token, () => {}); } catch (e) {} }
+        token = null; ls.del('dulaDriveOn'); ls.del('dulaDriveLast');
+        $('driveConnect').hidden = false;
+        ['driveNow', 'driveRestore', 'driveOff'].forEach(id => $(id).hidden = true);
+        status('Drive සම්බන්ධතාවය ඉවත් කළා. Drive එකේ ඇති backup ගොනුව එලෙසම පවතී.');
+      }
+      function init() {
+        if (!GOOGLE_CLIENT_ID) return;
+        $('driveBox').hidden = false; ui();
+        // Auto-save to Drive a few seconds after any change to the officer details or day records.
+        const orig = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k, v) {
+          orig.call(this, k, v);
+          if (this === localStorage && KEYS.indexOf(k) >= 0 && !quiet) schedule();
+        };
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && timer) { clearTimeout(timer); backupNow(false); timer = null; } });
+      }
+      return { init, connect, backupNow, restore, disconnect };
+    })();
+    dulaDrive.init();
   </script>
 </body>
 </html>
