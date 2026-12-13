@@ -20,11 +20,14 @@
       --duty-leave: #c4b5fd;
       --poya: #f9a8d4;
       --gov-holiday: #67e8f9;
+      --deep: #0f172a;
+      --daybg: #1e293b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      background: var(--bgimg, var(--bg));
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
       padding: 12px;
@@ -77,7 +80,7 @@
       padding: 8px 10px;
       border-radius: 6px;
       border: 1px solid var(--border);
-      background: #0f172a;
+      background: var(--deep);
       color: var(--text);
       font-size: 0.9rem;
     }
@@ -117,7 +120,7 @@
       font-weight: 600;
       transition: transform 0.1s, box-shadow 0.1s;
       position: relative;
-      background: #1e293b;
+      background: var(--daybg);
     }
     .day:hover { transform: scale(1.03); box-shadow: 0 0 0 2px var(--accent); }
     .day.empty { background: transparent; border: none; cursor: default; }
@@ -161,7 +164,7 @@
       gap: 10px;
     }
     .stat {
-      background: #0f172a;
+      background: var(--deep);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 12px;
@@ -187,6 +190,8 @@
       padding: 20px;
       width: 100%;
       max-width: 360px;
+      max-height: 100%;
+      overflow-y: auto;
     }
     .modal h3 { margin-bottom: 12px; color: var(--accent); }
     .modal .type-btns {
@@ -233,7 +238,7 @@
     .tab {
       padding: 8px 14px;
       border-radius: 8px;
-      background: #0f172a;
+      background: var(--deep);
       border: 1px solid var(--border);
       cursor: pointer;
       font-size: 0.85rem;
@@ -243,7 +248,6 @@
     .hidden { display: none !important; }
     .backup-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
     .backup-tools input[type=file]{display:none}
-    .backup-tools[hidden]{display:none}
     .developer-credit{position:static;display:flex;justify-content:center;align-items:center;gap:6px;margin:14px auto 4px;padding:8px 10px;max-width:1100px;font-size:11px;color:var(--muted);opacity:.9;background:var(--card);border:1px solid var(--border);border-radius:10px}
     .developer-credit a{color:#7dd3fc;text-decoration:none}
     .tiny-robot{display:inline-block;font-size:17px;animation:robot-walk 7s ease-in-out infinite alternate}
@@ -254,16 +258,45 @@
       .day .type-label { font-size: 0.5rem; }
       h1 { font-size: 1.05rem; }
     }
-    /* Day notes */
-    .day { position: relative; }
-    .note-mark { position: absolute; top: 2px; right: 3px; font-size: 0.65rem; line-height: 1; pointer-events: none; }
-    #dayModal .modal { max-height: 90vh; max-height: 90dvh; overflow-y: auto; }
-    #dayNote { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font: inherit; font-size: 0.9rem; resize: vertical; }
+
+    /* ===== Cartoon themes ===== */
+    .container, .developer-credit { position: relative; z-index: 2; }
+    header, .card, .developer-credit { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    #themeBg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    #themeBg .p { position: absolute; line-height: 1; opacity: .92; animation-iteration-count: infinite; animation-timing-function: linear; will-change: transform; user-select: none; }
+    #themeBg .p i { display: block; font-style: normal; animation: t-bob 3s ease-in-out infinite alternate; }
+    #themeBg .m-rise { bottom: -14vh; animation-name: t-rise; }
+    #themeBg .m-fall { top: -14vh; animation-name: t-fall; }
+    #themeBg .m-swim { left: 0; animation-name: t-swim; }
+    #themeBg .m-swim.rev { animation-name: t-swim2; }
+    #themeBg .m-swim.fl i { scale: -1 1; }
+    #themeBg .m-twinkle { animation-name: t-twinkle; animation-timing-function: ease-in-out; }
+    #themeBg .m-twinkle i { animation: none; }
+    #themeBg .bubble { width: 1em; height: 1em; border: 2px solid rgba(255,255,255,.55); border-radius: 50%; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.5), transparent 60%); }
+    #themeBg .deco { position: absolute; line-height: 1; transform-origin: 50% 100%; animation: t-wobble 3.6s ease-in-out infinite alternate; opacity: .95; }
+    @keyframes t-rise { from { transform: translate3d(0,0,0); } to { transform: translate3d(var(--sx,0),-128vh,0); } }
+    @keyframes t-fall { from { transform: translate3d(0,0,0) rotate(0deg); } to { transform: translate3d(var(--sx,0),128vh,0) rotate(360deg); } }
+    @keyframes t-swim { from { transform: translateX(-18vw); } to { transform: translateX(118vw); } }
+    @keyframes t-swim2 { from { transform: translateX(118vw); } to { transform: translateX(-18vw); } }
+    @keyframes t-twinkle { 0%,100% { opacity: .15; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.15); } }
+    @keyframes t-bob { from { transform: translateY(-7px) rotate(-6deg); } to { transform: translateY(7px) rotate(6deg); } }
+    @keyframes t-wobble { from { transform: rotate(-4deg) scale(1); } to { transform: rotate(4deg) scale(1.07); } }
+    @media (prefers-reduced-motion: reduce) { #themeBg *, #themeBg { animation: none !important; } }
+    @media print { #themeBg { display: none !important; } }
+
+    html[data-theme="sky"]    { --bgimg: linear-gradient(180deg,#1e3a8a 0%,#3b82f6 55%,#93c5fd 100%); --card: rgba(15,35,85,.58); --deep: rgba(10,26,64,.78); --daybg: rgba(15,35,85,.42); --border: rgba(147,197,253,.4); --accent: #fcd34d; --muted: #bfdbfe; }
+    html[data-theme="ocean"]  { --bgimg: linear-gradient(180deg,#042f4a 0%,#0e7490 60%,#0891b2 100%); --card: rgba(4,40,58,.58); --deep: rgba(3,30,46,.78); --daybg: rgba(4,40,58,.42); --border: rgba(103,232,249,.35); --accent: #67e8f9; --muted: #a5f3fc; }
+    html[data-theme="space"]  { --bgimg: radial-gradient(ellipse at 20% 10%,#4c1d95 0%,#1e1b4b 45%,#020617 100%); --card: rgba(15,10,45,.58); --deep: rgba(8,6,28,.78); --daybg: rgba(30,20,70,.42); --border: rgba(167,139,250,.4); --accent: #c4b5fd; --muted: #c7d2fe; }
+    html[data-theme="jungle"] { --bgimg: linear-gradient(180deg,#052e16 0%,#14532d 55%,#166534 100%); --card: rgba(4,36,18,.58); --deep: rgba(3,28,14,.78); --daybg: rgba(4,36,18,.42); --border: rgba(134,239,172,.35); --accent: #86efac; --muted: #bbf7d0; }
+    html[data-theme="robot"]  { --bgimg: linear-gradient(160deg,#0f172a 0%,#1e293b 50%,#7c2d12 100%); --card: rgba(24,30,44,.58); --deep: rgba(15,20,32,.78); --daybg: rgba(30,41,59,.42); --border: rgba(251,146,60,.4); --accent: #fb923c; --muted: #cbd5e1; }
+    html[data-theme="candy"]  { --bgimg: linear-gradient(160deg,#581c87 0%,#be185d 55%,#f472b6 100%); --card: rgba(70,10,60,.58); --deep: rgba(50,6,44,.78); --daybg: rgba(80,14,70,.42); --border: rgba(251,207,232,.4); --accent: #fbcfe8; --muted: #fce7f3; }
+    html[data-theme="winter"] { --bgimg: linear-gradient(180deg,#0c1a3a 0%,#1e3a5f 55%,#64748b 100%); --card: rgba(12,28,56,.58); --deep: rgba(8,20,42,.78); --daybg: rgba(12,28,56,.42); --border: rgba(186,230,253,.4); --accent: #bae6fd; --muted: #dbeafe; }
+    html[data-theme="garden"] { --bgimg: linear-gradient(180deg,#9a3412 0%,#be185d 42%,#166534 100%); --card: rgba(48,14,30,.58); --deep: rgba(36,10,22,.78); --daybg: rgba(60,18,38,.42); --border: rgba(253,164,175,.4); --accent: #fda4af; --muted: #fecdd3; }
+    .drive-box { flex: 1 1 100%; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--deep); }
+    .drive-box .hint { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; line-height: 1.5; }
+    .developer-credit a { color: var(--accent); }
   </style>
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#0f172a">
-  <link rel="icon" href="icon-192.png">
-  <link rel="apple-touch-icon" href="icon-192.png">
+  <script>try{var __t=localStorage.getItem('dutyLeaveTheme');if(__t)document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
 </head>
 <body>
   <div class="container">
@@ -273,7 +306,8 @@
         <h1>📋 රාජකාරි හා නිවාඩු දින වාර්තාව</h1>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <select id="languageSelect" aria-label="Language" onchange="setLanguage(this.value)" style="padding:8px;border-radius:8px;background:#0f172a;color:var(--text);border:1px solid var(--border);">
+        <select id="themeSelect" aria-label="Theme" onchange="setTheme(this.value)" style="padding:8px;border-radius:8px;background:var(--deep);color:var(--text);border:1px solid var(--border);"></select>
+        <select id="languageSelect" aria-label="Language" onchange="setLanguage(this.value)" style="padding:8px;border-radius:8px;background:var(--deep);color:var(--text);border:1px solid var(--border);">
           <option value="si">සිංහල</option><option value="en">English</option><option value="ta">தமிழ்</option>
         </select>
         <button class="profile-btn" onclick="openProfile()">නිලධාරී තොරතුරු</button>
@@ -284,7 +318,7 @@
       <h2>නිලධාරී තොරතුරු</h2>
       <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start;">
         <div style="text-align:center;">
-          <div id="photoPreview" style="width:100px; height:120px; border:2px dashed var(--border); border-radius:8px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#0f172a; margin-bottom:8px;">
+          <div id="photoPreview" style="width:100px; height:120px; border:2px dashed var(--border); border-radius:8px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:var(--deep); margin-bottom:8px;">
             <span style="font-size:0.75rem; color:var(--muted);">Photo</span>
           </div>
           <label class="btn btn-sm btn-secondary" for="photoInput" style="position:relative;display:inline-block;cursor:pointer;">
@@ -342,7 +376,7 @@
             <button class="btn btn-sm btn-secondary" onclick="changeMonth(1)">▶</button>
           </div>
           <div>
-            <select id="yearSelect" onchange="changeYear()" style="padding:6px 10px; border-radius:6px; background:#0f172a; color:var(--text); border:1px solid var(--border);"></select>
+            <select id="yearSelect" onchange="changeYear()" style="padding:6px 10px; border-radius:6px; background:var(--deep); color:var(--text); border:1px solid var(--border);"></select>
           </div>
         </div>
         <div class="calendar" id="calendar"></div>
@@ -380,6 +414,8 @@
                 <th>දිනය</th>
                 <th>සතියේ දිනය</th>
                 <th>වර්ගය</th>
+                <th>In</th>
+                <th>Out</th>
                 <th>අමතර තොරතුරු</th>
               </tr>
             </thead>
@@ -392,7 +428,7 @@
       <div id="tab-yearly" class="hidden">
         <div class="nav-bar">
           <div>
-            <select id="yearSelect2" onchange="changeYearFromYearly()" style="padding:6px 10px; border-radius:6px; background:#0f172a; color:var(--text); border:1px solid var(--border);"></select>
+            <select id="yearSelect2" onchange="changeYearFromYearly()" style="padding:6px 10px; border-radius:6px; background:var(--deep); color:var(--text); border:1px solid var(--border);"></select>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn btn-sm" onclick="printReport()">මුද්‍රණය / PDF</button>
@@ -420,36 +456,23 @@
         </div>
       </div>
       <div class="backup-tools" aria-label="Backup and restore">
-        <button class="btn btn-sm" onclick="shareBackupToDrive()">☁ Google Drive වෙත Backup</button>
-        <button class="btn btn-sm btn-secondary" onclick="downloadBackup()">⬇ Backup Download</button>
-        <button class="btn btn-sm btn-secondary" onclick="document.getElementById('backupFile').click()">⬆ Backup ගොනුවක් Upload කරන්න (Drive / ගොනු)</button>
+        <button class="btn btn-sm" onclick="downloadBackup()">⬇ Backup Download</button>
+        <button class="btn btn-sm btn-secondary" onclick="document.getElementById('backupFile').click()">⬆ Upload / Restore Backup</button>
         <input type="file" id="backupFile" accept=".json,application/json" onchange="restoreBackup(event)">
-      </div>
-      <div class="backup-tools" id="driveBox" hidden aria-label="Google Drive backup">
-        <button class="btn btn-sm" id="driveConnect" onclick="dulaDrive.connect()">☁ Google Drive සම්බන්ධ කරන්න</button>
-        <button class="btn btn-sm btn-secondary" id="driveNow" onclick="dulaDrive.backupNow(true)" hidden>දැන් Backup කරන්න</button>
-        <button class="btn btn-sm btn-secondary" id="driveRestore" onclick="dulaDrive.restore(false)" hidden>Drive එකෙන් ලබාගන්න</button>
-        <button class="btn btn-sm btn-secondary" id="driveOff" onclick="dulaDrive.disconnect()" hidden>විසන්ධි කරන්න</button>
-        <div id="driveStatus" style="flex-basis:100%;font-size:0.8rem;color:var(--muted)"></div>
+        <div class="drive-box" id="driveBox">
+          <div style="font-weight:700;margin-bottom:6px;">☁️ Google Drive Backup</div>
+          <div class="hint" id="driveStatus"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;" id="driveButtons">
+            <button class="btn btn-sm" id="driveConnectBtn" onclick="driveConnect()"></button>
+            <button class="btn btn-sm" id="driveSyncBtn" onclick="driveBackupNow()"></button>
+            <button class="btn btn-sm btn-secondary" id="driveRestoreBtn" onclick="driveRestore()"></button>
+            <button class="btn btn-sm btn-secondary" id="driveOffBtn" onclick="driveDisconnect()"></button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
   <div class="developer-credit"><span class="tiny-robot" aria-hidden="true">🤖</span><span>Developer contact: <a href="mailto:bvdyashodha@gmail.com">bvdyashodha@gmail.com</a></span></div>
-
-  <!-- Google Drive welcome -->
-  <div class="modal-overlay" id="driveWelcome">
-    <div class="modal">
-      <h3>☁ දත්ත ස්වයංක්‍රීයව සුරකින්න</h3>
-      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">ඔබේ Gmail ලිපිනය ඇතුළත් කර අවසර දුන් විට, ඔබේ දත්ත ඔබේම Google Drive එකේ ස්වයංක්‍රීයව backup වේ. එය වෙන කිසිවෙකුට නොපෙනේ.</p>
-      <label for="driveEmail" style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:4px;">Gmail ලිපිනය</label>
-      <input type="email" id="driveEmail" inputmode="email" autocomplete="email" placeholder="example@gmail.com" style="width:100%; box-sizing:border-box; padding:8px 10px; border-radius:6px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:0.9rem;">
-      <div id="driveWelcomeMsg" style="font-size:0.8rem; color:#fca5a5; margin-top:6px; min-height:1em;"></div>
-      <div class="modal-actions">
-        <button class="btn btn-secondary" onclick="dulaDrive.skipWelcome()">පසුව</button>
-        <button class="btn" onclick="dulaDrive.acceptWelcome()">අවසර දෙන්න</button>
-      </div>
-    </div>
-  </div>
 
   <!-- Day Type Modal -->
   <div class="modal-overlay" id="dayModal">
@@ -466,18 +489,28 @@
         <button class="type-btn clear" data-type="" onclick="selectType(this)">පෙරනිමි (සති අන්තය)</button>
       </div>
       <div id="extraFields" style="display:none; margin-top:12px;">
+        <div id="timeFields" style="display:none; gap:8px; margin-bottom:10px;">
+          <div style="flex:1; min-width:0;">
+            <label for="inTime" style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:4px;">In වේලාව</label>
+            <input type="time" id="inTime" style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--border); background:var(--deep); color:var(--text); font-size:0.9rem; color-scheme:dark;">
+          </div>
+          <div style="flex:1; min-width:0;">
+            <label for="outTime" style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:4px;">Out වේලාව</label>
+            <input type="time" id="outTime" style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--border); background:var(--deep); color:var(--text); font-size:0.9rem; color-scheme:dark;">
+          </div>
+        </div>
         <div id="locationField" style="display:none; margin-bottom:10px;">
           <label style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:4px;">අදාල සේවා ස්ථානය</label>
-          <input type="text" id="serviceLocation" placeholder="සේවා ස්ථානය ඇතුළත් කරන්න" style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:0.9rem;">
+          <input type="text" id="serviceLocation" placeholder="සේවා ස්ථානය ඇතුළත් කරන්න" style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--border); background:var(--deep); color:var(--text); font-size:0.9rem;">
         </div>
         <div id="dutyDateField" style="display:none;">
           <label style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:4px;">රාජකාරි ඉටු කළ දිනය</label>
-          <input type="date" id="dutyFulfilledDate" style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:0.9rem;">
+          <input type="date" id="dutyFulfilledDate" style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--border); background:var(--deep); color:var(--text); font-size:0.9rem;">
         </div>
       </div>
       <div style="margin-top:12px;">
-        <label for="dayNote" style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:4px;">සටහන් (Notes)</label>
-        <textarea id="dayNote" rows="3" maxlength="500" placeholder="මෙම දිනයට අදාල සටහනක් ලියන්න"></textarea>
+        <label for="dayNote" style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:4px;">සටහන්</label>
+        <textarea id="dayNote" rows="3" placeholder="සටහනක් ඇතුළත් කරන්න" style="width:100%; box-sizing:border-box; padding:8px 10px; border-radius:6px; border:1px solid var(--border); background:var(--deep); color:var(--text); font:inherit; font-size:0.9rem; resize:vertical;"></textarea>
       </div>
       <div class="modal-actions">
         <button class="btn btn-secondary" onclick="closeModal()">අවලංගු</button>
@@ -504,7 +537,7 @@
         'බැහැර රාජකාරී':'External duty','රාජකාරි නිවාඩු':'Duty leave','පෝය නිවාඩු':'Poya holiday','රජයේ අනුමත නිවාඩු':'Approved public holiday',
         'පෙරනිමි (සති අන්තය)':'Default (weekend)','අදාල සේවා ස්ථානය':'Service location','සේවා ස්ථානය ඇතුළත් කරන්න':'Enter service location',
         'රාජකාරි ඉටු කළ දිනය':'Date duty was performed','අවලංගු':'Cancel','මාසය':'Month','මුළු දින':'Total days','මුළු':'Total',
-        'තොරතුරු සුරකින ලදී':'Details saved','සටහන් (Notes)':'Notes','මෙම දිනයට අදාල සටහනක් ලියන්න':'Write a note for this day','මුද්‍රණ දිනය':'Print date'
+        'තොරතුරු සුරකින ලදී':'Details saved','මුද්‍රණ දිනය':'Print date','In වේලාව':'In time','Out වේලාව':'Out time','සටහන්':'Notes','සටහනක් ඇතුළත් කරන්න':'Enter a note'
       },
       ta: {
         '📋 රාජකාරි හා නිවාඩු දින වාර්තාව':'📋 பணி மற்றும் விடுப்பு பதிவு',
@@ -520,7 +553,7 @@
         'බැහැර රාජකාරී':'வெளிப்பணி','රාජකාරි නිවාඩු':'கடமை விடுப்பு','පෝය නිවාඩු':'போயா விடுமுறை','රජයේ අනුමත නිවාඩු':'அரசு அங்கீகரித்த விடுமுறை',
         'පෙරනිමි (සති අන්තය)':'இயல்புநிலை (வார இறுதி)','අදාල සේවා ස්ථානය':'சேவை இடம்','සේවා ස්ථානය ඇතුළත් කරන්න':'சேவை இடத்தை உள்ளிடவும்',
         'රාජකාරි ඉටු කළ දිනය':'கடமை செய்த தேதி','අවලංගු':'ரத்து','මාසය':'மாதம்','මුළු දින':'மொத்த நாட்கள்','මුළු':'மொத்தம்',
-        'තොරතුරු සුරකින ලදී':'விவரங்கள் சேமிக்கப்பட்டன','සටහන් (Notes)':'குறிப்புகள்','මෙම දිනයට අදාල සටහනක් ලියන්න':'இந்த நாளுக்கான குறிப்பை எழுதுங்கள்','මුද්‍රණ දිනය':'அச்சிட்ட தேதி'
+        'තොරතුරු සුරකින ලදී':'விவரங்கள் சேமிக்கப்பட்டன','මුද්‍රණ දිනය':'அச்சிட்ட தேதி','In වේලාව':'உள்வரும் நேரம்','Out වේලාව':'வெளியேறும் நேரம்','සටහන්':'குறிப்புகள்','සටහනක් ඇතුළත් කරන්න':'குறிப்பை உள்ளிடவும்'
       }
     };
     function tr(value){ return (LANG[currentLanguage] && LANG[currentLanguage][value]) || value; }
@@ -656,6 +689,7 @@
 
     function saveData() {
       localStorage.setItem('dutyLeaveData', JSON.stringify(dayData));
+      scheduleDriveBackup();
     }
 
     // NIC input: 12 digits for the new format, or 9 digits + V/X (10 characters total)
@@ -704,6 +738,7 @@
         profile.photo = existing.photo;
       }
       localStorage.setItem('dutyLeaveProfile', JSON.stringify(profile));
+      scheduleDriveBackup();
       window._pendingPhoto = undefined;
       alert('තොරතුරු සුරකින ලදී');
       closeProfile();
@@ -769,17 +804,6 @@
       return entry ? entry.type : null;
     }
 
-    // "අමතර තොරතුරු" column: location / duty date and the note, HTML-safe.
-    function extraInfoHtml(entry) {
-      const parts = [];
-      if (entry) {
-        if (entry.location) parts.push(entry.location);
-        else if (entry.dutyDate) parts.push('ඉටු කළ දිනය: ' + entry.dutyDate);
-        if (entry.note) parts.push('📝 ' + entry.note);
-      }
-      return parts.length ? parts.map(reportEscape).join('<br>').replace(/\n/g, '<br>') : '—';
-    }
-
     function renderCalendar() {
       const title = `${monthName(currentMonth)} ${currentYear}`;
       document.getElementById('monthTitle').textContent = title;
@@ -820,30 +844,32 @@
         }
 
         cell.innerHTML = `<span>${d}</span>` + (type ? `<span class="type-label">${typeLabel(type)}</span>` : '');
-        const entry = getDayEntry(currentYear, currentMonth, d);
-        if (entry && entry.note) {
-          const mark = document.createElement('span');
-          mark.className = 'note-mark';
-          mark.textContent = '📝';
-          cell.title = entry.note;
-          cell.appendChild(mark);
-        }
+        if ((getDayEntry(currentYear, currentMonth, d) || {}).note) cell.querySelector('span').append(' 📝');
         cell.onclick = () => openDayModal(currentYear, currentMonth, d);
         cal.appendChild(cell);
       }
     }
 
+    // In/Out times apply to working days and external duty only.
+    function hasTimes(type) { return type === 'working' || type === 'out-duty'; }
+    function timeText(entry, field) {
+      const value = entry && hasTimes(entry.type) ? entry[field] : '';
+      return /^\d{2}:\d{2}$/.test(value || '') ? value : '—';
+    }
+
     function openDayModal(y, m, d) {
       selectedDate = { y, m, d };
       const entry = getDayEntry(y, m, d);
-      selectedType = (entry && entry.type) || null;
+      selectedType = entry ? entry.type : null;
       document.getElementById('modalDate').textContent = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')} (${dayName(new Date(y,m,d).getDay())})`;
       document.querySelectorAll('.type-btn').forEach(btn => {
         btn.classList.toggle('selected', btn.dataset.type === (selectedType || ''));
       });
       document.getElementById('serviceLocation').value = (entry && entry.location) ? entry.location : '';
       document.getElementById('dutyFulfilledDate').value = (entry && entry.dutyDate) ? entry.dutyDate : '';
-      document.getElementById('dayNote').value = (entry && entry.note) || '';
+      document.getElementById('inTime').value = (entry && entry.inTime) ? entry.inTime : '';
+      document.getElementById('outTime').value = (entry && entry.outTime) ? entry.outTime : '';
+      document.getElementById('dayNote').value = (entry && entry.note) ? entry.note : '';
       updateExtraFields();
       document.getElementById('dayModal').classList.add('show');
     }
@@ -861,7 +887,9 @@
       const dutyField = document.getElementById('dutyDateField');
       const needsLocation = selectedType === 'out-duty' || selectedType === 'duty-leave';
       const needsDutyDate = selectedType === 'leave';
-      if (needsLocation || needsDutyDate) {
+      const needsTimes = hasTimes(selectedType);
+      document.getElementById('timeFields').style.display = needsTimes ? 'flex' : 'none';
+      if (needsLocation || needsDutyDate || needsTimes) {
         extra.style.display = 'block';
         locField.style.display = needsLocation ? 'block' : 'none';
         dutyField.style.display = needsDutyDate ? 'block' : 'none';
@@ -873,22 +901,30 @@
     function saveDayType() {
       if (!selectedDate) return;
       const key = dateKey(selectedDate.y, selectedDate.m, selectedDate.d);
-      const entry = {};
+      const note = document.getElementById('dayNote').value.trim();
       if (selectedType) {
-        entry.type = selectedType;
+        const entry = { type: selectedType };
         if (selectedType === 'out-duty' || selectedType === 'duty-leave') {
           const loc = document.getElementById('serviceLocation').value.trim();
           if (loc) entry.location = loc;
+        }
+        if (hasTimes(selectedType)) {
+          const inTime = document.getElementById('inTime').value;
+          const outTime = document.getElementById('outTime').value;
+          if (inTime) entry.inTime = inTime;
+          if (outTime) entry.outTime = outTime;
         }
         if (selectedType === 'leave') {
           const dd = document.getElementById('dutyFulfilledDate').value;
           if (dd) entry.dutyDate = dd;
         }
+        if (note) entry.note = note;
+        dayData[key] = entry;
+      } else if (note) {
+        dayData[key] = { note };
+      } else {
+        delete dayData[key];
       }
-      const note = document.getElementById('dayNote').value.trim();
-      if (note) entry.note = note;
-      if (entry.type || entry.note) dayData[key] = entry;
-      else delete dayData[key];
       saveData();
       closeModal();
       renderAll();
@@ -931,9 +967,13 @@
         const entry = getDayEntry(currentYear, currentMonth, d);
         const type = entry ? entry.type : null;
         let label = type ? typeLabel(type) : (dow === 0 ? dayName(0) : dow === 6 ? dayName(6) : '—');
-        const extra = extraInfoHtml(entry);
+        let extra = '—';
+        if (entry) {
+          if (entry.location) extra = entry.location;
+          else if (entry.dutyDate) extra = 'ඉටු කළ දිනය: ' + entry.dutyDate;
+        }
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${d}</td><td>${dayName(dow)}</td><td>${label}</td><td style="font-size:0.8rem;">${extra}</td>`;
+        tr.innerHTML = `<td>${d}</td><td>${dayName(dow)}</td><td>${label}</td><td>${timeText(entry,'inTime')}</td><td>${timeText(entry,'outTime')}</td><td style="font-size:0.8rem;">${extra}</td>`;
         tbody.appendChild(tr);
       }
     }
@@ -1021,13 +1061,13 @@
         const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
         body += `<h3>${reportEscape(monthName(currentMonth))} ${currentYear}</h3><div class="summary">`;
         [['වැඩකරන දින',counts.working],['නිවාඩු (හිලවු)',counts.leave],['බැහැර රාජකාරී',counts['out-duty']],['රාජකාරි නිවාඩු',counts['duty-leave']],['පෝය නිවාඩු',counts.poya],['රජයේ අනුමත',counts['gov-holiday']],['මුළු දින',counts.total]].forEach(x=>body+=`<div><b>${x[1]}</b><br>${x[0]}</div>`);
-        body += `</div><table><thead><tr><th>දිනය</th><th>සතියේ දිනය</th><th>වර්ගය</th><th>අමතර තොරතුරු</th></tr></thead><tbody>`;
+        body += `</div><table><thead><tr><th>දිනය</th><th>සතියේ දිනය</th><th>වර්ගය</th><th>In</th><th>Out</th><th>අමතර තොරතුරු</th></tr></thead><tbody>`;
         for (let d=1; d<=daysInMonth; d++) {
           const dow = new Date(currentYear,currentMonth,d).getDay();
           const entry = getDayEntry(currentYear,currentMonth,d);
-          const label = entry && entry.type ? typeLabel(entry.type) : (dow===0 ? dayName(0) : dow===6 ? dayName(6) : '—');
-          const extra = extraInfoHtml(entry);
-          body += `<tr><td>${d}</td><td>${reportEscape(dayName(dow))}</td><td>${reportEscape(label)}</td><td>${extra}</td></tr>`;
+          const label = (entry && entry.type) ? typeLabel(entry.type) : (dow===0 ? dayName(0) : dow===6 ? dayName(6) : '—');
+          const extra = entry ? (entry.location || (entry.dutyDate ? 'ඉටු කළ දිනය: '+entry.dutyDate : '—')) : '—';
+          body += `<tr><td>${d}</td><td>${reportEscape(dayName(dow))}</td><td>${reportEscape(label)}</td><td>${timeText(entry,'inTime')}</td><td>${timeText(entry,'outTime')}</td><td>${reportEscape(extra)}</td></tr>`;
         }
         body += `</tbody></table>`;
       } else {
@@ -1065,8 +1105,10 @@
         const fileName=`DULA_${kind==='monthly'?'Monthly':'Annual'}_Report_${period}.pdf`;
         const blob=await html2pdf().set({margin:8,filename:fileName,image:{type:'jpeg',quality:0.96},html2canvas:{scale:2,useCORS:true,letterRendering:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(report).outputPdf('blob');
         const file=new File([blob],fileName,{type:'application/pdf'});
-        if (navigator.canShare && navigator.canShare({files:[file]}) && navigator.share) {
+        if (!window.AndroidApp && navigator.canShare && navigator.canShare({files:[file]}) && navigator.share) {
           await navigator.share({files:[file],title:'DULA PDF Report',text:'රාජකාරි හා නිවාඩු දින වාර්තාව'});
+        } else if (await saveBlobFile(blob, fileName, 'application/pdf', 'share')) {
+          /* shared through the Android share sheet */
         } else {
           const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=fileName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),30000);
           alert('PDF වාර්තාව Download කළා. දැන් Gmail හෝ WhatsApp විවෘත කර මෙම PDF ගොනුව Attachment ලෙස තෝරා යවන්න.');
@@ -1082,10 +1124,41 @@
     function whatsappMonthlyReport() { shareReportPDF('monthly','whatsapp'); }
     function whatsappYearlyReport() { shareReportPDF('yearly','whatsapp'); }
 
+    // Some phone apps and file viewers block new windows, so fall back to showing the report on this page.
+    function showPrintReport(html) {
+      if (window.AndroidApp && AndroidApp.printHtml) { AndroidApp.printHtml(html, 'DULA_Report'); return; }
+      let win = null;
+      try { win = window.open('', '_blank'); } catch (e) {}
+      if (win && win.document) {
+        win.document.write(html);
+        win.document.close();
+        win.print();
+        return;
+      }
+      const box = document.createElement('div');
+      box.id = 'printPreview';
+      box.style.cssText = 'position:fixed;inset:0;z-index:200;background:#fff;display:flex;flex-direction:column;';
+      const bar = document.createElement('div');
+      bar.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;padding:8px;background:var(--deep);';
+      const frame = document.createElement('iframe');
+      frame.style.cssText = 'flex:1;width:100%;border:0;background:#fff;';
+      const button = (label, cls, action) => {
+        const b = document.createElement('button');
+        b.className = cls;
+        b.textContent = tr(label);
+        b.onclick = action;
+        bar.appendChild(b);
+      };
+      button('වසන්න', 'btn btn-secondary', () => box.remove());
+      button('මුද්‍රණය / PDF', 'btn', () => { frame.contentWindow.focus(); frame.contentWindow.print(); });
+      box.append(bar, frame);
+      document.body.appendChild(box);
+      frame.srcdoc = html;
+    }
+
     function printMonthlyReport() {
       const profile = JSON.parse(localStorage.getItem('dutyLeaveProfile') || '{}');
       const counts = countMonth(currentYear, currentMonth);
-      const printWin = window.open('', '_blank');
       let html = `
         <html><head><title>මාසික රාජකාරි හා නිවාඩු වාර්තාව - ${monthName(currentMonth)} ${currentYear}</title>
         <style>
@@ -1123,7 +1196,7 @@
         </div>
         <table>
           <thead><tr>
-            <th>දිනය</th><th>සතියේ දිනය</th><th>වර්ගය</th><th>අමතර තොරතුරු</th>
+            <th>දිනය</th><th>සතියේ දිනය</th><th>වර්ගය</th><th>In</th><th>Out</th><th>අමතර තොරතුරු</th>
           </tr></thead><tbody>
       `;
       const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
@@ -1132,20 +1205,21 @@
         const entry = getDayEntry(currentYear, currentMonth, d);
         const type = entry ? entry.type : null;
         let label = type ? typeLabel(type) : (dow === 0 ? dayName(0) : dow === 6 ? dayName(6) : '—');
-        const extra = extraInfoHtml(entry);
-        html += `<tr><td>${d}</td><td>${dayName(dow)}</td><td>${label}</td><td>${extra}</td></tr>`;
+        let extra = '—';
+        if (entry) {
+          if (entry.location) extra = entry.location;
+          else if (entry.dutyDate) extra = 'ඉටු කළ දිනය: ' + entry.dutyDate;
+        }
+        html += `<tr><td>${d}</td><td>${dayName(dow)}</td><td>${label}</td><td>${timeText(entry,'inTime')}</td><td>${timeText(entry,'outTime')}</td><td>${extra}</td></tr>`;
       }
       html += `</tbody></table>
         <p style="margin-top:20px; font-size:12px;">මුද්‍රණ දිනය: ${new Date().toLocaleDateString('si-LK')}</p>
         </body></html>`;
-      printWin.document.write(html);
-      printWin.document.close();
-      printWin.print();
+      showPrintReport(html);
     }
 
     function printReport() {
       const profile = JSON.parse(localStorage.getItem('dutyLeaveProfile') || '{}');
-      const printWin = window.open('', '_blank');
       let html = `
         <html><head><title>රාජකාරි හා නිවාඩු වාර්තාව - ${currentYear}</title>
         <style>
@@ -1180,54 +1254,69 @@
       }
       html += `<tr style="font-weight:bold"><td>මුළු</td><td>${totals.working}</td><td>${totals.leave}</td><td>${totals['out-duty']}</td><td>${totals['duty-leave']}</td><td>${totals.poya}</td><td>${totals['gov-holiday']}</td><td>${totals.total}</td></tr>`;
       html += `</tbody></table><p style="margin-top:20px; font-size:12px;">මුද්‍රණ දිනය: ${new Date().toLocaleDateString('si-LK')}</p></body></html>`;
-      printWin.document.write(html);
-      printWin.document.close();
-      printWin.print();
+      showPrintReport(html);
     }
 
-    // Export all locally stored application information into one JSON backup file.
-    function downloadBackup() {
-      const backup = {
+    // ===== Backup (file + Google Drive) =====
+    function dt(si, en, ta) { return currentLanguage === 'en' ? en : currentLanguage === 'ta' ? ta : si; }
+
+    function buildBackupObject() {
+      return {
         app: 'DULA Duty & Leave Record',
         formatVersion: 1,
         createdAt: new Date().toISOString(),
         dutyLeaveData: JSON.parse(localStorage.getItem('dutyLeaveData') || '{}'),
         dutyLeaveProfile: JSON.parse(localStorage.getItem('dutyLeaveProfile') || '{}'),
-        dutyLeaveLanguage: localStorage.getItem('dutyLeaveLanguage') || 'si'
+        dutyLeaveLanguage: localStorage.getItem('dutyLeaveLanguage') || 'si',
+        dutyLeaveTheme: localStorage.getItem('dutyLeaveTheme') || 'default'
       };
-      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    }
+
+    function validateBackup(backup) {
+      if (!backup || typeof backup !== 'object' || !backup.dutyLeaveData || typeof backup.dutyLeaveData !== 'object' || !backup.dutyLeaveProfile || typeof backup.dutyLeaveProfile !== 'object') {
+        throw new Error('Invalid backup format');
+      }
+    }
+
+    function applyBackupObject(backup) {
+      validateBackup(backup);
+      localStorage.setItem('dutyLeaveData', JSON.stringify(backup.dutyLeaveData));
+      localStorage.setItem('dutyLeaveProfile', JSON.stringify(backup.dutyLeaveProfile));
+      if (['si','en','ta'].includes(backup.dutyLeaveLanguage)) localStorage.setItem('dutyLeaveLanguage', backup.dutyLeaveLanguage);
+      if (backup.dutyLeaveTheme && THEMES[backup.dutyLeaveTheme]) localStorage.setItem('dutyLeaveTheme', backup.dutyLeaveTheme);
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result).split(',')[1] || '');
+        r.onerror = reject;
+        r.readAsDataURL(blob);
+      });
+    }
+
+    // Inside the Android app, files are handed to the native side (save to Downloads, or open the share sheet).
+    async function saveBlobFile(blob, fileName, mime, mode) {
+      if (!window.AndroidApp) return false;
+      const b64 = await blobToBase64(blob);
+      if (mode === 'share') AndroidApp.shareFile(fileName, mime, b64);
+      else AndroidApp.saveFile(fileName, mime, b64);
+      return true;
+    }
+
+    // Export all locally stored application information into one JSON backup file.
+    async function downloadBackup() {
+      const fileName = `DULA_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      const blob = new Blob([JSON.stringify(buildBackupObject(), null, 2)], { type: 'application/json' });
+      if (await saveBlobFile(blob, fileName, 'application/json', 'save')) return;
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `DULA_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.download = fileName;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-    }
-
-    // Opens the phone's share sheet so the backup file can be saved straight into Google Drive.
-    // If sharing files is not supported (most computers), the file is downloaded instead.
-    async function shareBackupToDrive() {
-      const backup = {
-        app: 'DULA Duty & Leave Record', formatVersion: 1, createdAt: new Date().toISOString(),
-        dutyLeaveData: JSON.parse(localStorage.getItem('dutyLeaveData') || '{}'),
-        dutyLeaveProfile: JSON.parse(localStorage.getItem('dutyLeaveProfile') || '{}'),
-        dutyLeaveLanguage: localStorage.getItem('dutyLeaveLanguage') || 'si'
-      };
-      const name = `DULA_Backup_${new Date().toISOString().slice(0,10)}.json`;
-      const file = new File([JSON.stringify(backup, null, 2)], name, { type: 'application/json' });
-      try {
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: 'DULA Backup' });
-          alert('Share කවුළුවෙන් "Drive" තෝරා Save කරන්න. එය Drive එකට දැමූ පසු Backup සම්පූර්ණයි.');
-          return;
-        }
-      } catch (e) {
-        if (e && e.name === 'AbortError') return; // cancelled by the user
-      }
-      downloadBackup();
-      alert('ගොනුව බාගත විය. drive.google.com වෙත ගොස් "New → File upload" මගින් එය Drive එකට දමන්න.');
     }
 
     function restoreBackup(event) {
@@ -1237,15 +1326,9 @@
       reader.onload = function() {
         try {
           const backup = JSON.parse(reader.result);
-          if (!backup || typeof backup !== 'object' || !backup.dutyLeaveData || typeof backup.dutyLeaveData !== 'object' || !backup.dutyLeaveProfile || typeof backup.dutyLeaveProfile !== 'object') {
-            throw new Error('Invalid backup format');
-          }
+          validateBackup(backup);
           if (!confirm('දැනට ඇති දත්ත Backup ගොනුවේ දත්තවලින් ප්‍රතිස්ථාපනය කරන්නද? පළමුව වත්මන් දත්ත Backup කරගන්න.')) return;
-          localStorage.setItem('dutyLeaveData', JSON.stringify(backup.dutyLeaveData));
-          localStorage.setItem('dutyLeaveProfile', JSON.stringify(backup.dutyLeaveProfile));
-          if (['si','en','ta'].includes(backup.dutyLeaveLanguage)) {
-            localStorage.setItem('dutyLeaveLanguage', backup.dutyLeaveLanguage);
-          }
+          applyBackupObject(backup);
           alert('Backup දත්ත සාර්ථකව ලබාගන්නා ලදී.');
           location.reload();
         } catch (err) {
@@ -1256,6 +1339,254 @@
       };
       reader.onerror = function() { alert('ගොනුව කියවීමේ දෝෂයක් ඇත.'); event.target.value = ''; };
       reader.readAsText(file);
+    }
+
+    // ===== Google Drive (Android app only: the native side talks to Google) =====
+    const driveCalls = {};
+    let driveSeq = 0, driveTimer = null, driveBusy = false;
+    let driveState = { connected: false, email: '', last: '' };
+
+    window.__driveCb = function(id, ok, payload) {
+      const c = driveCalls[id];
+      if (!c) return;
+      delete driveCalls[id];
+      if (ok) c.resolve(payload); else c.reject(new Error(payload));
+    };
+    function driveCall(fn, arg) {
+      return new Promise((resolve, reject) => {
+        const id = ++driveSeq;
+        driveCalls[id] = { resolve, reject };
+        try {
+          if (arg === undefined) AndroidDrive[fn](id); else AndroidDrive[fn](id, arg);
+        } catch (e) { delete driveCalls[id]; reject(e); }
+      });
+    }
+    function driveErrorText(e) {
+      const m = String((e && e.message) || e || '');
+      if (m.indexOf('NEED_SIGNIN') >= 0) return dt('Google ගිණුමට නැවත සම්බන්ධ වන්න.', 'Please connect to your Google account again.', 'Google கணக்குடன் மீண்டும் இணையுங்கள்.');
+      if (m.indexOf('DEVELOPER_ERROR') >= 0 || m.indexOf('10:') === 0) return dt('Google Cloud OAuth සැකසුම (package නම / SHA-1) නිවැරදි නැහැ. සැකසුම් උපදෙස් බලන්න.', 'Google Cloud OAuth setup (package name / SHA-1) is incorrect. See the setup guide.', 'Google Cloud OAuth அமைப்பு (package / SHA-1) தவறானது.');
+      if (m.indexOf('CANCELLED') >= 0) return dt('සම්බන්ධ වීම අවලංගු කළා.', 'Sign-in cancelled.', 'உள்நுழைவு ரத்து செய்யப்பட்டது.');
+      if (m.indexOf('NETWORK') >= 0) return dt('අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කරන්න.', 'Check your internet connection.', 'இணைய இணைப்பைச் சரிபார்க்கவும்.');
+      return m;
+    }
+    function driveRefreshUI() {
+      const box = document.getElementById('driveBox');
+      if (!box) return;
+      const st = document.getElementById('driveStatus');
+      const btns = document.getElementById('driveButtons');
+      if (!window.AndroidDrive) {
+        btns.style.display = 'none';
+        st.textContent = dt('Google Drive backup ක්‍රියා කරන්නේ Android APK යෙදුමේ පමණි. මෙහිදී ඉහත "Backup Download" භාවිතා කරන්න.', 'Google Drive backup works only in the Android app. Here, use "Backup Download" above.', 'Google Drive காப்புப்பிரதி Android செயலியில் மட்டுமே இயங்கும்.');
+        return;
+      }
+      btns.style.display = 'flex';
+      document.getElementById('driveConnectBtn').textContent = dt('Google Drive සමඟ සම්බන්ධ වන්න', 'Connect Google Drive', 'Google Drive உடன் இணை');
+      document.getElementById('driveSyncBtn').textContent = '☁ ' + dt('දැන් Backup කරන්න', 'Back up now', 'இப்போது காப்புப்பிரதி');
+      document.getElementById('driveRestoreBtn').textContent = '☁ ' + dt('Drive එකෙන් ලබා ගන්න', 'Restore from Drive', 'Drive இலிருந்து மீட்டமை');
+      document.getElementById('driveOffBtn').textContent = dt('විසන්ධි කරන්න', 'Disconnect', 'துண்டி');
+      document.getElementById('driveConnectBtn').style.display = driveState.connected ? 'none' : '';
+      ['driveSyncBtn', 'driveRestoreBtn', 'driveOffBtn'].forEach(id => document.getElementById(id).style.display = driveState.connected ? '' : 'none');
+      if (driveState.connected) {
+        st.textContent = dt('සම්බන්ධයි', 'Connected', 'இணைக்கப்பட்டது') + (driveState.email ? ' (' + driveState.email + ')' : '') + '. ' +
+          dt('දත්ත වෙනස් කරන විට ස්වයංක්‍රීයව Drive එකට backup වේ.', 'Changes are backed up to Drive automatically.', 'மாற்றங்கள் தானாகவே Drive இல் சேமிக்கப்படும்.') +
+          (driveState.last ? ' ' + dt('අවසන් backup: ', 'Last backup: ', 'கடைசி காப்புப்பிரதி: ') + driveState.last : '');
+      } else {
+        st.textContent = dt('ඔබගේ Google Drive එකට ස්වයංක්‍රීයව backup කිරීමට සම්බන්ධ වන්න. Backup එක ගබඩා වන්නේ මෙම යෙදුමට පමණක් අයත් සැඟවුණු Drive ෆෝල්ඩරයක ය.', 'Connect to back up automatically to your Google Drive. The backup is kept in a hidden Drive folder that belongs to this app only.', 'உங்கள் Google Drive இல் தானாக காப்புப்பிரதி எடுக்க இணையுங்கள்.');
+      }
+    }
+    function driveSetStatus(msg) { document.getElementById('driveStatus').textContent = msg; }
+    function driveNow() { return new Date().toLocaleString(); }
+
+    async function driveUpload() {
+      await driveCall('upload', JSON.stringify(buildBackupObject()));
+      driveState.last = driveNow();
+      driveRefreshUI();
+    }
+    async function driveFetch() {
+      const res = JSON.parse(await driveCall('download'));
+      return res && res.found ? JSON.parse(res.data) : null;
+    }
+
+    async function driveConnect() {
+      if (driveBusy) return; driveBusy = true;
+      try {
+        driveSetStatus(dt('සම්බන්ධ වෙමින්...', 'Connecting...', 'இணைக்கிறது...'));
+        const info = JSON.parse(await driveCall('signIn'));
+        driveState.connected = true; driveState.email = info.email || '';
+        driveRefreshUI();
+        const remote = await driveFetch();
+        if (remote) {
+          if (confirm(dt('Google Drive එකේ ඔබගේ backup එකක් තිබේ.\n\nOK = Drive එකේ දත්ත මෙම උපාංගයට ලබා ගන්න\nCancel = මෙම උපාංගයේ දත්ත Drive එකට backup කරන්න (Drive එකේ පරණ backup එක ප්‍රතිස්ථාපනය වේ)',
+                         'A backup already exists in your Google Drive.\n\nOK = load the Drive data onto this device\nCancel = back up this device\'s data to Drive (replaces the Drive backup)',
+                         'உங்கள் Google Drive இல் காப்புப்பிரதி உள்ளது.\n\nOK = Drive தரவை இந்த சாதனத்தில் ஏற்று\nCancel = இந்த சாதனத் தரவை Drive இல் சேமி'))) {
+            applyBackupObject(remote);
+            alert(dt('Drive දත්ත ලබා ගත්තා.', 'Data restored from Drive.', 'Drive தரவு மீட்கப்பட்டது.'));
+            location.reload();
+            return;
+          }
+        }
+        await driveUpload();
+      } catch (e) {
+        driveState.connected = false;
+        driveRefreshUI();
+        alert(driveErrorText(e));
+      } finally { driveBusy = false; }
+    }
+    async function driveBackupNow() {
+      if (driveBusy) return; driveBusy = true;
+      try {
+        driveSetStatus(dt('Backup කරමින්...', 'Backing up...', 'காப்புப்பிரதி எடுக்கிறது...'));
+        await driveUpload();
+      } catch (e) { driveRefreshUI(); alert(driveErrorText(e)); }
+      finally { driveBusy = false; }
+    }
+    async function driveRestore() {
+      if (driveBusy) return; driveBusy = true;
+      try {
+        const remote = await driveFetch();
+        if (!remote) { alert(dt('Drive එකේ backup එකක් නැහැ.', 'No backup found on Drive.', 'Drive இல் காப்புப்பிரதி இல்லை.')); return; }
+        if (!confirm(dt('දැනට ඇති දත්ත Drive backup එකේ දත්තවලින් ප්‍රතිස්ථාපනය කරන්නද?', 'Replace the current data with the Drive backup?', 'தற்போதைய தரவை Drive காப்புப்பிரதியால் மாற்றவா?'))) return;
+        applyBackupObject(remote);
+        location.reload();
+      } catch (e) { alert(driveErrorText(e)); }
+      finally { driveBusy = false; }
+    }
+    async function driveDisconnect() {
+      if (!confirm(dt('Drive backup නවත්වන්නද? (Drive එකේ දැනටමත් ඇති backup එක මැකෙන්නේ නැහැ)', 'Stop Drive backup? (The existing Drive backup is not deleted)', 'Drive காப்புப்பிரதியை நிறுத்தவா?'))) return;
+      try { await driveCall('signOut'); } catch (e) {}
+      driveState = { connected: false, email: '', last: '' };
+      driveRefreshUI();
+    }
+    function scheduleDriveBackup() {
+      if (!window.AndroidDrive || !driveState.connected) return;
+      clearTimeout(driveTimer);
+      driveTimer = setTimeout(async () => {
+        if (driveBusy) { scheduleDriveBackup(); return; }
+        driveBusy = true;
+        try { await driveUpload(); }
+        catch (e) { driveSetStatus(dt('Drive backup අසාර්ථකයි: ', 'Drive backup failed: ', 'Drive காப்புப்பிரதி தோல்வி: ') + driveErrorText(e)); }
+        finally { driveBusy = false; }
+      }, 4000);
+    }
+    async function driveInit() {
+      driveRefreshUI();
+      if (!window.AndroidDrive) return;
+      try {
+        const st = JSON.parse(AndroidDrive.status());
+        driveState.connected = !!st.connected; driveState.email = st.email || '';
+        driveRefreshUI();
+        const empty = !Object.keys(JSON.parse(localStorage.getItem('dutyLeaveData') || '{}')).length && !Object.keys(JSON.parse(localStorage.getItem('dutyLeaveProfile') || '{}')).length;
+        if (driveState.connected && empty && !driveBusy) {
+          driveBusy = true;
+          try {
+            const remote = await driveFetch();
+            if (remote && confirm(dt('Google Drive එකේ backup එකක් තිබේ. දැන් ලබා ගන්නද?', 'A backup was found on Google Drive. Restore it now?', 'Google Drive இல் காப்புப்பிரதி உள்ளது. மீட்கவா?'))) {
+              applyBackupObject(remote); location.reload(); return;
+            }
+          } finally { driveBusy = false; }
+        }
+      } catch (e) { /* offline or not configured: stay quiet at start-up */ }
+    }
+
+    // Android back button: close whatever is open on top.
+    window.handleBack = function() {
+      const pv = document.getElementById('printPreview');
+      if (pv) { pv.remove(); return true; }
+      const modal = document.getElementById('dayModal');
+      if (modal && modal.classList.contains('show')) { closeModal(); return true; }
+      const prof = document.getElementById('profileCard');
+      if (prof && !prof.classList.contains('hidden')) { closeProfile(); return true; }
+      return false;
+    };
+
+    // ===== Cartoon themes =====
+    const THEMES = {
+      'default': { n: ['පෙරනිමි', 'Default', 'இயல்புநிலை'], i: '🌙' },
+      sky: { n: ['අහස', 'Sky', 'வானம்'], i: '🎈',
+        p: [ {m:'rise',e:['🎈','🎈','🎈'],n:7,s:[34,56],d:[18,30]}, {m:'swim',e:['☁️'],n:5,s:[54,96],d:[55,95],y:[2,70],nf:1}, {m:'swim',e:['🐦','🕊️'],n:3,s:[24,34],d:[22,34],y:[8,60]} ],
+        deco: [ {e:'☀️',css:'top:10px;right:14px;font-size:58px'} ] },
+      ocean: { n: ['සාගරය', 'Ocean', 'கடல்'], i: '🐠',
+        p: [ {m:'rise',e:['bubble'],n:16,s:[10,30],d:[9,20]}, {m:'swim',e:['🐠','🐟','🐡','🐬','🐙'],n:7,s:[28,50],d:[22,44],y:[10,80]}, {m:'swim',e:['🐢'],n:1,s:[40,40],d:[60,60],y:[60,75]} ],
+        deco: [ {e:'🐙',css:'bottom:0;left:6px;font-size:54px'}, {e:'🦀',css:'bottom:0;right:10px;font-size:40px'}, {e:'🐚',css:'bottom:0;left:46%;font-size:30px'} ] },
+      space: { n: ['අභ්‍යවකාශය', 'Space', 'விண்வெளி'], i: '🚀',
+        p: [ {m:'twinkle',e:['⭐','✨','🌟'],n:24,s:[10,22],d:[2.5,6]}, {m:'swim',e:['🚀'],n:1,s:[44,44],d:[26,26],y:[20,40],nf:1}, {m:'swim',e:['🛸'],n:1,s:[42,42],d:[34,34],y:[55,75]}, {m:'swim',e:['👽','🛰️'],n:2,s:[30,36],d:[40,52],y:[8,85]} ],
+        deco: [ {e:'🪐',css:'top:10px;right:12px;font-size:60px'}, {e:'🌙',css:'top:90px;left:8px;font-size:40px'} ] },
+      jungle: { n: ['වනාන්තරය', 'Jungle', 'காடு'], i: '🌴',
+        p: [ {m:'fall',e:['🍃','🍂','🌿'],n:14,s:[20,34],d:[12,22]}, {m:'swim',e:['🦋'],n:5,s:[24,34],d:[20,34],y:[8,75]}, {m:'swim',e:['🦜','🐦'],n:2,s:[30,40],d:[28,40],y:[6,30]} ],
+        deco: [ {e:'🌴',css:'bottom:0;left:2px;font-size:70px'}, {e:'🐒',css:'bottom:0;left:40%;font-size:44px'}, {e:'🌳',css:'bottom:0;right:4px;font-size:70px'} ] },
+      robot: { n: ['රොබෝ නගරය', 'Robot City', 'ரோபோ நகரம்'], i: '🤖',
+        p: [ {m:'fall',e:['⚙️'],n:10,s:[18,34],d:[16,28]}, {m:'rise',e:['⚡'],n:5,s:[22,32],d:[14,24]}, {m:'swim',e:['🤖'],n:3,s:[34,46],d:[30,46],y:[10,70]} ],
+        deco: [ {e:'🤖',css:'bottom:0;right:8px;font-size:64px'}, {e:'🏙️',css:'bottom:0;left:6px;font-size:64px'} ] },
+      candy: { n: ['කැන්ඩි ලෝකය', 'Candy World', 'மிட்டாய் உலகம்'], i: '🍭',
+        p: [ {m:'fall',e:['🍬','🍭','🍩','🧁','🍪','🍫'],n:16,s:[22,40],d:[12,24]} ],
+        deco: [ {e:'🍦',css:'bottom:0;left:8px;font-size:58px'}, {e:'🎂',css:'bottom:0;right:8px;font-size:58px'} ] },
+      winter: { n: ['ශීත ඍතුව', 'Winter', 'குளிர்காலம்'], i: '⛄',
+        p: [ {m:'fall',e:['❄️'],n:24,s:[12,30],d:[9,20]}, {m:'swim',e:['🐧'],n:2,s:[34,40],d:[34,48],y:[78,86]} ],
+        deco: [ {e:'⛄',css:'bottom:0;left:10px;font-size:64px'}, {e:'🌲',css:'bottom:0;right:6px;font-size:68px'}, {e:'🌲',css:'bottom:0;right:56px;font-size:48px'} ] },
+      garden: { n: ['මල් උයන', 'Flower Garden', 'மலர்த் தோட்டம்'], i: '🌸',
+        p: [ {m:'fall',e:['🌸','🌺','🌼'],n:14,s:[18,32],d:[12,22]}, {m:'swim',e:['🐝','🦋'],n:5,s:[22,32],d:[20,34],y:[8,75]} ],
+        deco: [ {e:'🌻',css:'bottom:0;left:8px;font-size:62px'}, {e:'🌷',css:'bottom:0;left:30%;font-size:44px'}, {e:'🌹',css:'bottom:0;right:10px;font-size:56px'} ] }
+    };
+
+    function buildThemeLayer(id) {
+      let layer = document.getElementById('themeBg');
+      if (!layer) { layer = document.createElement('div'); layer.id = 'themeBg'; layer.setAttribute('aria-hidden', 'true'); document.body.prepend(layer); }
+      layer.innerHTML = '';
+      const th = THEMES[id];
+      if (!th || !th.p) return;
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      th.p.forEach(cfg => {
+        for (let k = 0; k < cfg.n; k++) {
+          const el = document.createElement('div');
+          el.className = 'p m-' + cfg.m;
+          const i = document.createElement('i');
+          const e = cfg.e[k % cfg.e.length];
+          if (e === 'bubble') i.className = 'bubble'; else i.textContent = e;
+          const dur = rnd(cfg.d[0], cfg.d[1]);
+          el.style.fontSize = rnd(cfg.s[0], cfg.s[1]) + 'px';
+          el.style.animationDuration = dur + 's';
+          el.style.animationDelay = (-rnd(0, dur)) + 's';
+          if (cfg.m === 'rise' || cfg.m === 'fall') { el.style.left = rnd(0, 96) + 'vw'; el.style.setProperty('--sx', rnd(-9, 9) + 'vw'); }
+          else if (cfg.m === 'swim') {
+            const y = cfg.y || [5, 85];
+            el.style.top = rnd(y[0], y[1]) + 'vh';
+            if (k % 2) el.classList.add('rev'); else if (!cfg.nf) el.classList.add('fl');
+          } else if (cfg.m === 'twinkle') { el.style.left = rnd(0, 97) + 'vw'; el.style.top = rnd(0, 97) + 'vh'; }
+          i.style.animationDelay = (-rnd(0, 3)) + 's';
+          i.style.animationDuration = rnd(2.2, 4.2) + 's';
+          el.appendChild(i);
+          layer.appendChild(el);
+        }
+      });
+      (th.deco || []).forEach(d => {
+        const el = document.createElement('div');
+        el.className = 'deco';
+        el.style.cssText = d.css;
+        el.style.animationDelay = (-rnd(0, 3)) + 's';
+        el.textContent = d.e;
+        layer.appendChild(el);
+      });
+    }
+    function themeName(id) { const t = THEMES[id]; return dt(t.n[0], t.n[1], t.n[2]); }
+    function setTheme(id) {
+      if (!THEMES[id]) id = 'default';
+      try { localStorage.setItem('dutyLeaveTheme', id); } catch (e) {}
+      document.documentElement.setAttribute('data-theme', id);
+      const sel = document.getElementById('themeSelect');
+      if (sel && sel.value !== id) sel.value = id;
+      buildThemeLayer(id);
+    }
+    function initThemes() {
+      const sel = document.getElementById('themeSelect');
+      sel.innerHTML = '';
+      Object.keys(THEMES).forEach(id => {
+        const o = document.createElement('option');
+        o.value = id; o.textContent = THEMES[id].i + ' ' + themeName(id);
+        sel.appendChild(o);
+      });
+      let id = 'default';
+      try { id = localStorage.getItem('dutyLeaveTheme') || 'default'; } catch (e) {}
+      setTheme(id);
     }
 
     // On mobile, Enter moves to the next input instead of submitting or jumping the page.
@@ -1293,200 +1624,8 @@
     closeProfile(); // start closed
     renderAll();
     translateDOM();
-  </script>
-  <script>
-    // Auto-update: look for a new version on open, on return to the app and every 30 minutes,
-    // then reload once when the new version takes over. Saved data is not affected.
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      const hadController = !!navigator.serviceWorker.controller;
-      let reloaded = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!hadController || reloaded) return;
-        const modalOpen = document.querySelector('.modal-overlay.show');
-        reloaded = true;
-        if (modalOpen) { const t = setInterval(() => { if (!document.querySelector('.modal-overlay.show')) { clearInterval(t); location.reload(); } }, 2000); }
-        else location.reload();
-      });
-      navigator.serviceWorker.register('sw.js').then(reg => {
-        const check = () => reg.update().catch(() => {});
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
-        setInterval(check, 30 * 60 * 1000);
-      }).catch(() => {});
-    }
-  </script>
-  <script>
-    // Google Drive backup: each user signs in with their own Google account.
-    // The file is kept in the hidden app-data area of THEIR Drive, so no one else can see it.
-    // Set your OAuth Client ID here (see setup steps). Leave empty to hide the Drive buttons.
-    const GOOGLE_CLIENT_ID = '';
-    const dulaDrive = (function () {
-      const KEYS = ['dutyLeaveData', 'dutyLeaveProfile'];
-      const FILE = 'dula-backup.json';
-      const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
-      let token = null, tokenExp = 0, client = null, timer = null, busy = false, quiet = false;
-      const $ = id => document.getElementById(id);
-      const ls = {
-        get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-        set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
-        del(k) { try { localStorage.removeItem(k); } catch (e) {} }
-      };
-      const connected = () => ls.get('dulaDriveOn') === '1';
-      function status(msg) { $('driveStatus').textContent = msg; }
-      function ui() {
-        const on = connected();
-        $('driveConnect').hidden = on;
-        ['driveNow', 'driveRestore', 'driveOff'].forEach(id => $(id).hidden = !on);
-        const last = ls.get('dulaDriveLast');
-        if (on && last) status('අවසන් Drive backup: ' + new Date(+last).toLocaleString('si-LK'));
-      }
-      function loadGis() {
-        if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
-        if (window.dulaGis) return window.dulaGis;
-        return window.dulaGis = new Promise((res, rej) => {
-          const sc = document.createElement('script');
-          sc.src = 'https://accounts.google.com/gsi/client';
-          sc.onload = res; sc.onerror = () => { window.dulaGis = null; rej(new Error('offline')); };
-          document.head.appendChild(sc);
-        });
-      }
-      // interactive=true may open the Google sign-in window (needs a tap); false tries silently.
-      async function getToken(interactive) {
-        if (token && Date.now() < tokenExp - 60000) return token;
-        await loadGis();
-        return new Promise((resolve, reject) => {
-          client = client || google.accounts.oauth2.initTokenClient({
-            client_id: GOOGLE_CLIENT_ID, scope: SCOPE, callback: () => {}
-          });
-          client.callback = r => {
-            if (r && r.access_token) {
-              token = r.access_token; tokenExp = Date.now() + (r.expires_in || 3600) * 1000;
-              resolve(token);
-            } else reject(new Error((r && r.error) || 'auth'));
-          };
-          client.error_callback = e => reject(new Error((e && e.type) || 'auth'));
-          const hint = ls.get('dulaDriveEmail') || '';
-          client.requestAccessToken({ prompt: interactive ? (connected() ? '' : 'consent') : '', hint: hint });
-        });
-      }
-      async function api(url, opts, interactive) {
-        const t = await getToken(interactive);
-        const r = await fetch(url, Object.assign({}, opts, {
-          headers: Object.assign({ Authorization: 'Bearer ' + t }, (opts && opts.headers) || {})
-        }));
-        if (r.status === 401) { token = null; throw new Error('auth'); }
-        if (!r.ok) throw new Error('http ' + r.status);
-        return r;
-      }
-      async function findFile(interactive) {
-        const q = encodeURIComponent("name='" + FILE + "'");
-        const r = await api('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=' + q +
-          '&fields=files(id,modifiedTime)&orderBy=modifiedTime desc', {}, interactive);
-        const j = await r.json();
-        return (j.files && j.files[0]) || null;
-      }
-      function payload() {
-        const o = { app: 'DULA Duty & Leave Record', formatVersion: 1, createdAt: new Date().toISOString() };
-        o.dutyLeaveData = JSON.parse(ls.get('dutyLeaveData') || '{}');
-        o.dutyLeaveProfile = JSON.parse(ls.get('dutyLeaveProfile') || '{}');
-        o.dutyLeaveLanguage = ls.get('dutyLeaveLanguage') || 'si';
-        return JSON.stringify(o);
-      }
-      async function backupNow(interactive) {
-        if (busy) return; busy = true;
-        try {
-          status('Drive වෙත backup කරමින්...');
-          const f = await findFile(interactive);
-          const body = payload();
-          if (f) {
-            await api('https://www.googleapis.com/upload/drive/v3/files/' + f.id + '?uploadType=media',
-              { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body }, interactive);
-          } else {
-            const b = '----dula' + Date.now();
-            const meta = JSON.stringify({ name: FILE, parents: ['appDataFolder'] });
-            const multi = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + meta +
-              '\r\n--' + b + '\r\nContent-Type: application/json\r\n\r\n' + body + '\r\n--' + b + '--';
-            await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
-              { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body: multi }, interactive);
-          }
-          ls.set('dulaDriveLast', String(Date.now()));
-          ui();
-        } catch (e) {
-          status(interactive ? 'Backup කළ නොහැකි විය. නැවත උත්සාහ කරන්න.' :
-            'Drive backup බලාපොරොත්තුවෙන්. "දැන් Backup කරන්න" ඔබන්න.');
-        } finally { busy = false; }
-      }
-      function schedule() {
-        if (!connected()) return;
-        clearTimeout(timer);
-        timer = setTimeout(() => backupNow(false), 5000);
-      }
-      async function restore(auto) {
-        try {
-          const f = await findFile(!auto);
-          if (!f) { if (!auto) status('Drive එකේ backup එකක් නැත.'); return; }
-          const b = await (await api('https://www.googleapis.com/drive/v3/files/' + f.id + '?alt=media', {}, !auto)).json();
-          if (!b || typeof b.dutyLeaveData !== 'object' || typeof b.dutyLeaveProfile !== 'object') throw new Error('bad');
-          const msg = auto
-            ? 'ඔබගේ Google Drive එකේ backup එකක් ඇත (' + new Date(f.modifiedTime).toLocaleString('si-LK') + '). එය මෙම උපාංගයට ලබාගන්නද?'
-            : 'වත්මන් දත්ත Drive backup එකෙන් ප්‍රතිස්ථාපනය කරන්නද?';
-          if (!confirm(msg)) return;
-          quiet = true;
-          ls.set('dutyLeaveData', JSON.stringify(b.dutyLeaveData));
-          ls.set('dutyLeaveProfile', JSON.stringify(b.dutyLeaveProfile));
-          if (['si', 'en', 'ta'].includes(b.dutyLeaveLanguage)) ls.set('dutyLeaveLanguage', b.dutyLeaveLanguage);
-          location.reload();
-        } catch (e) { if (!auto) status('Drive එකෙන් දත්ත ලබාගත නොහැකි විය.'); }
-      }
-      const okEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-      function showWelcome() {
-        $('driveEmail').value = ls.get('dulaDriveEmail') || '';
-        $('driveWelcome').classList.add('show');
-      }
-      async function acceptWelcome() {
-        const v = $('driveEmail').value.trim().toLowerCase();
-        if (!okEmail(v)) { $('driveWelcomeMsg').textContent = 'නිවැරදි Gmail ලිපිනයක් ඇතුළත් කරන්න.'; return; }
-        ls.set('dulaDriveEmail', v);
-        $('driveWelcome').classList.remove('show');
-        await connect();
-      }
-      function skipWelcome() { ls.set('dulaDriveSkipped', '1'); $('driveWelcome').classList.remove('show'); }
-      async function connect() {
-        if (!ls.get('dulaDriveEmail')) { showWelcome(); return; }
-        try {
-          status('Google වෙත සම්බන්ධ වෙමින්...');
-          await getToken(true);
-          ls.set('dulaDriveOn', '1'); ui();
-          const f = await findFile(true);
-          const empty = !Object.keys(JSON.parse(ls.get('dutyLeaveData') || '{}')).length;
-          if (f && empty) await restore(true);
-          else await backupNow(true);
-        } catch (e) { status('සම්බන්ධ විය නොහැකි විය. නැවත උත්සාහ කරන්න.'); }
-      }
-      function disconnect() {
-        if (token && window.google && google.accounts) { try { google.accounts.oauth2.revoke(token, () => {}); } catch (e) {} }
-        token = null; ls.del('dulaDriveOn'); ls.del('dulaDriveLast'); ls.del('dulaDriveSkipped');
-        $('driveConnect').hidden = false;
-        ['driveNow', 'driveRestore', 'driveOff'].forEach(id => $(id).hidden = true);
-        status('Drive සම්බන්ධතාවය ඉවත් කළා. Drive එකේ ඇති backup ගොනුව එලෙසම පවතී.');
-      }
-      function init() {
-        if (!GOOGLE_CLIENT_ID) return;
-        $('driveBox').hidden = false; ui();
-        // Auto-save to Drive a few seconds after any change to the officer details or day records.
-        const orig = Storage.prototype.setItem;
-        Storage.prototype.setItem = function (k, v) {
-          orig.call(this, k, v);
-          if (this === localStorage && KEYS.indexOf(k) >= 0 && !quiet) schedule();
-        };
-        if (!connected() && !ls.get('dulaDriveSkipped')) setTimeout(showWelcome, 600);
-        // A browser only allows a Google sign-in window after a tap, so renew the access
-        // (it expires after an hour) on the first tap after the app is opened.
-        if (connected()) document.addEventListener('pointerdown', () => { getToken(false).catch(() => {}); }, { once: true });
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && timer) { clearTimeout(timer); backupNow(false); timer = null; } });
-      }
-      return { init, connect, backupNow, restore, disconnect, acceptWelcome, skipWelcome };
-    })();
-    dulaDrive.init();
+    initThemes();
+    driveInit();
   </script>
 </body>
 </html>
